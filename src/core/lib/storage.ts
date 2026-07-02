@@ -1,5 +1,11 @@
 import { SecurityStorage } from '@meindonsa/security-storage'
-const storage = new SecurityStorage()
+let storage: any = null;
+try {
+  storage = new SecurityStorage()
+}catch (e){
+  localStorage.clear();
+  window.location.href="/";
+}
 
 export const USER_CACHE_KEY = 'fct_user'
 export const COMPANY_CACHE_KEY = 'fct_company'
