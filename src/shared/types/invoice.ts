@@ -85,14 +85,16 @@ export function formatFCFA(amount: number): string {
 export function computeInvoiceTotals(
   items: InvoiceItemPayload[],
   deliveryAmount = 0,
+  invoice: any = null
 ): Pick<Invoice, 'total_product' | 'total_product_amount' | 'delivery_amount' | 'total'> {
-  const total_product = items.reduce((sum, i) => sum + Number(i.quantity), 0)
-  const total_product_amount = items.reduce((sum, i) => sum + i.total, 0)
+  const total_product = items.reduce((sum, i) => sum + Number(i.quantity), 0) + invoice?.total_product || 0;
+  const total_product_amount =
+    items.reduce((sum, i) => sum + i.total, 0) + invoice?.total_product_amount || 0;
   const total = total_product_amount + deliveryAmount
 
   return {
     total_product,
-    total_product_amount,
+    total_product_amount ,
     delivery_amount: deliveryAmount,
     total,
   }

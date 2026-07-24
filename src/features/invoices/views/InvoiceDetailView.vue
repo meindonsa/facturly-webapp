@@ -71,7 +71,7 @@ function formatDate(date: string) {
           />
         </button>
         <button
-          v-if="invoice"
+          v-if="invoice && invoice.status != 'paid'"
           class="icon-btn"
           aria-label="Modifier"
           @click="router.push(`/invoices/${id}/edit`)"

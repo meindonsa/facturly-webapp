@@ -86,15 +86,25 @@ export function useInvoice() {
     saving.value = true
     error.value = null
     try {
-      const totals = computeInvoiceTotals(itemPayloads, deliveryAmount)
+      const totals = computeInvoiceTotals(itemPayloads, deliveryAmount, invoice.value)
 
       // 1. Créer la facture
-      const createRes = await api.post<Invoice[]>('/api/db/invoices', {
-        ...payload,
-        company_id: companyStore.company.id,
-        ...totals,
-      })
-      const created = createRes.data[0]
+      let  createRes = null;
+      if(invoice.value){
+        createRes = await api.patch<Invoice[]>(`/api/db/invoices/${invoice.value.id}`, {
+          ...payload,
+          company_id: companyStore.company.id,
+          ...totals,
+        })
+      }else {
+        createRes = await api.post<Invoice[]>('/api/db/invoices', {
+          ...payload,
+          company_id: companyStore.company.id,
+          ...totals,
+        })
+      }
+
+      const created = invoice.value ? invoice.value : createRes.data[0]
       if (!created) throw new Error('Facture non créée.')
 
       // 2. Créer les lignes

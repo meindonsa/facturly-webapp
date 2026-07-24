@@ -13,7 +13,7 @@ const { loading, error, statistics, recentInvoices, formatFCFA, company } = useH
 
 <template>
   <AppAlert
-    v-if="!company"
+    v-if="!loading && !company"
     type="warning"
     title="Entreprise non configurée "
     message="Enregistrez vos informations d'entreprise avant de créer une facture."
