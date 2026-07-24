@@ -32,7 +32,7 @@ const lineTotal = computed(() => props.modelValue.quantity * props.modelValue.un
   <div class="card flex flex-col gap-3">
     <!-- En-tête ligne -->
     <div class="flex items-center justify-between">
-      <span class="text-xs font-medium text-neutral-400">Ligne {{ index + 1 }}</span>
+      <span class="text-xs font-medium text-neutral-400">Produit {{ index + 1 }}</span>
       <button
         class="text-xs text-red-500 flex items-center gap-1"
         type="button"
@@ -46,8 +46,8 @@ const lineTotal = computed(() => props.modelValue.quantity * props.modelValue.un
     <!-- Description -->
     <AppInput
       :model-value="modelValue.description"
-      label="Description"
-      placeholder="Prestation ou produit"
+      label="Nom"
+      placeholder="Produit ou service"
       required
       @update:model-value="update('description', $event)"
     />
