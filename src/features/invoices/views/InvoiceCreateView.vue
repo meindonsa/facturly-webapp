@@ -11,7 +11,7 @@ import AppButton from '@/shared/components/AppButton.vue'
 
 const props = defineProps<{ id?: string; isEdit?: boolean }>()
 const router = useRouter()
-const { invoice, fetchInvoice, createInvoice, saving, error } = useInvoice()
+const { invoice, items, fetchInvoice, createInvoice, saving, error } = useInvoice()
 
 function generateInvoiceNumber(): string {
   const today = new Date()
@@ -54,7 +54,7 @@ function updateItem(index: number, value: InvoiceItemPayload) {
 
 // ── Totaux calculés ───────────────────────────────────────────
 
-const totals = computed(() => computeInvoiceTotals(itemRows.value, form.value.delivery_amount))
+const totals = computed(() => computeInvoiceTotals(itemRows.value, form.value.delivery_amount, invoice.value))
 
 // ── Mode édition ──────────────────────────────────────────────
 
@@ -167,7 +167,7 @@ async function submit() {
       <!-- Lignes -->
       <section>
         <div class="flex items-center justify-between mb-3">
-          <p class="section-label mb-0!">Lignes</p>
+          <p class="section-label mb-0!">Produits</p>
           <button
             type="button"
             class="text-sm text-primary-600 font-medium flex items-center gap-1"
@@ -187,6 +187,27 @@ async function submit() {
             @update:model-value="updateItem(i, $event)"
             @remove="removeItem(i)"
           />
+        </div>
+
+        <div v-if="items" class="mt-3">
+          <p class="section-label">Produits existants</p>
+          <div class="flex flex-col gap-2">
+            <div
+              v-for="item in items"
+              :key="item.id"
+              class="card flex justify-between items-start gap-3"
+            >
+              <div class="min-w-0">
+                <p class="text-sm font-medium text-neutral-900">{{ item.description }}</p>
+                <p class="text-xs text-neutral-400 mt-0.5">
+                  {{ item.quantity }} × {{ formatFCFA(item.unit_price) }}
+                </p>
+              </div>
+              <span class="text-sm font-medium text-neutral-900 shrink-0">
+                {{ formatFCFA(item.total) }}
+              </span>
+            </div>
+          </div>
         </div>
       </section>
 
