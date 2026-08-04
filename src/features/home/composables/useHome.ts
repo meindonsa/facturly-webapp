@@ -30,7 +30,7 @@ export function useHome() {
     countOverdue:   0,
     countTotal:     0,
   })
-  const companyStore = useCompanyStore()
+  const company = computed(() => useCompanyStore().company)
   const recentInvoices = ref<DashboardResponse['invoices']>([])
   const loading        = ref(false)
   const error          = ref<string | null>(null)
@@ -38,9 +38,9 @@ export function useHome() {
   async function fetchDashboard(): Promise<void> {
     loading.value = true
     error.value   = null
-    if (!companyStore.company){
-      loading.value = false;
-      return;
+    if (!company) {
+      loading.value = false
+      return
     }
       try {
         const { data } = await api.get<DashboardResponse>('/api/dashboard')
@@ -60,7 +60,7 @@ export function useHome() {
     error,
     statistics,
     recentInvoices,
-    company: computed(()=> companyStore.company),
+    company: computed(()=> company),
     formatFCFA,
   }
 }
