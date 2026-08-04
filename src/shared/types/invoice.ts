@@ -71,7 +71,6 @@ export type InvoiceUpdatePayload = Partial<InvoicePayload>
 
 // ── Helpers ──────────────────────────────────────────────────
 
-/** Formate un montant en centimes vers un affichage FCFA */
 export function formatFCFA(amount: number): string {
   return (
     amount.toLocaleString('fr-FR', {
@@ -81,16 +80,15 @@ export function formatFCFA(amount: number): string {
   )
 }
 
-/** Calcule les totaux d'une facture à partir de ses lignes */
 export function computeInvoiceTotals(
   items: InvoiceItemPayload[],
   deliveryAmount = 0,
   invoice: any = null
 ): Pick<Invoice, 'total_product' | 'total_product_amount' | 'delivery_amount' | 'total'> {
-  const total_product = items.reduce((sum, i) => sum + Number(i.quantity), 0) + invoice?.total_product || 0;
+  const total_product = items.reduce((sum, i) => sum + Number(i.quantity), 0) + (invoice?.total_product || 0);
   const total_product_amount =
-    items.reduce((sum, i) => sum + i.total, 0) + invoice?.total_product_amount || 0;
-  const total = total_product_amount + deliveryAmount
+    items.reduce((sum, i) => sum + i.total, 0) + (invoice?.total_product_amount || 0);
+  const total = total_product_amount + deliveryAmount;
 
   return {
     total_product,
