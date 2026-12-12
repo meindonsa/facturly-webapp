@@ -1,33 +1,13 @@
-// ============================================================
-// TYPES API — structures de réponse génériques du proxy Hono
-// ============================================================
-
-/** Réponse standard pour un seul objet */
-export interface ApiResponse<T> {
-  data: T
+/** Enveloppe de toutes les réponses de facturly-api */
+export interface ApiEnvelope<T> {
+  success: boolean
+  data?: T
+  error?: { code: string; message: string }
+  timestamp: string
 }
 
-/** Réponse paginée (GET /api/db/:table) */
-export interface PaginatedResponse<T> {
+/** Pagination renvoyée par les listes de l'API */
+export interface Paginated<T> {
   data: T[]
-  meta: {
-    total: number
-    limit: number
-    offset: number
-  }
-}
-
-/** Réponse d'erreur du proxy */
-export interface ApiError {
-  error: string
-  message: string
-}
-
-/** Paramètres de requête pour les listes */
-export interface ListParams {
-  select?: string
-  limit?: number
-  offset?: number
-  order?: string
-  [key: string]: string | number | undefined
+  pagination: { page: number; limit: number; total: number; totalPages: number }
 }

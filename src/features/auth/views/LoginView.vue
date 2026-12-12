@@ -1,93 +1,161 @@
 <script setup lang="ts">
-import { useAuth } from '../composables/useAuth'
+import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { useAuthStore } from '@/core/stores/auth'
+import { toApiError } from '@/core/http/errors'
+import type { MfaChallenge } from '@/shared/types/auth'
 import AppInput from '@/shared/components/AppInput.vue'
 import AppButton from '@/shared/components/AppButton.vue'
-import { onMounted } from 'vue'
+import AppAlert from '@/shared/components/AppAlert.vue'
+import CodeInput from '@/shared/components/CodeInput.vue'
 
-const { loginForm, showPassword, loading, error, submitLogin } = useAuth();
+const auth = useAuthStore()
+const route = useRoute()
+const router = useRouter()
 
-onMounted(() => {
-  useAuth().clearError()
-})
+const email = ref(typeof route.query.email === 'string' ? route.query.email : '')
+const password = ref('')
+const loading = ref(false)
+const error = ref<string | null>(null)
+
+// Deuxième étape (MFA)
+const challenge = ref<MfaChallenge | null>(null)
+const code = ref('')
+const codeInput = ref<InstanceType<typeof CodeInput> | null>(null)
+const resendInfo = ref<string | null>(null)
+const cooldown = ref(0)
+let timer: ReturnType<typeof setInterval> | undefined
+
+const codeText = computed(() =>
+  challenge.value?.method === 'AUTHENTICATOR'
+    ? 'Saisissez le code à 6 chiffres affiché par votre application d’authentification.'
+    : `Saisissez le code à 6 chiffres envoyé à ${challenge.value?.emailHint ?? 'votre adresse e-mail'}. Il est valable 10 minutes.`,
+)
+
+async function goToApp() {
+  const redirect = typeof route.query.redirect === 'string' && route.query.redirect.startsWith('/app') ? route.query.redirect : '/app'
+  await router.replace(redirect)
+}
+
+async function submitCredentials() {
+  error.value = null
+  loading.value = true
+  try {
+    const next = await auth.login({ email: email.value, password: password.value })
+    if (next) {
+      challenge.value = next
+      startCooldown()
+      await nextTick()
+      codeInput.value?.focus()
+    } else {
+      await goToApp()
+    }
+  } catch (e) {
+    error.value = toApiError(e).message
+  } finally {
+    loading.value = false
+  }
+}
+
+async function submitCode() {
+  if (!challenge.value || code.value.length !== 6 || loading.value) return
+  error.value = null
+  loading.value = true
+  try {
+    await auth.verifyMfa(challenge.value.challengeId, code.value)
+    await goToApp()
+  } catch (e) {
+    error.value = toApiError(e).message
+    code.value = ''
+    await nextTick()
+    codeInput.value?.focus()
+  } finally {
+    loading.value = false
+  }
+}
+
+function startCooldown(seconds = 30) {
+  cooldown.value = seconds
+  clearInterval(timer)
+  timer = setInterval(() => {
+    cooldown.value -= 1
+    if (cooldown.value <= 0) clearInterval(timer)
+  }, 1000)
+}
+
+async function resend() {
+  if (!challenge.value || cooldown.value > 0) return
+  error.value = null
+  try {
+    await auth.resendMfa(challenge.value.challengeId)
+    resendInfo.value = 'Un nouveau code vient de vous être envoyé.'
+    startCooldown()
+  } catch (e) {
+    error.value = toApiError(e).message
+  }
+}
+
+function backToCredentials() {
+  challenge.value = null
+  code.value = ''
+  error.value = null
+  resendInfo.value = null
+}
+
+onBeforeUnmount(() => clearInterval(timer))
 </script>
 
 <template>
-  <div class="min-h-dvh bg-white flex flex-col">
-    <!-- En-tête -->
-    <div class="px-6 pt-18 mb-10 flex items-center">
-      <div class="w-20 h-20 rounded-xl flex items-center justify-center">
-        <img src="/logo.png" alt="Logo" class="w-full ml-2" />
-      </div>
-      <div class="ml-5">
-        <h1 class="text-2xl font-medium text-neutral-900">Connexion</h1>
-        <p class="text-sm text-neutral-400 mt-1">Bienvenue sur Facturly</p>
-      </div>
+  <!-- Étape 1 : identifiants -->
+  <form v-if="!challenge" class="space-y-5" novalidate @submit.prevent="submitCredentials">
+    <div>
+      <h1 class="text-[1.7rem] font-semibold tracking-tight">Bon retour parmi nous</h1>
+      <p class="mt-1.5 text-neutral-500">Connectez-vous pour accéder à vos factures.</p>
     </div>
 
-    <!-- Formulaire -->
-    <form class="flex-1 px-6 flex flex-col gap-4" @submit.prevent="submitLogin">
-      <!-- Erreur globale -->
-      <div
-        v-if="error"
-        class="bg-red-50 border border-red-200 rounded-lg p-3 flex items-start gap-2"
-      >
-        <i class="bx bx-error-circle text-red-500 text-lg shrink-0 mt-0.5" aria-hidden="true" />
-        <p class="text-sm text-red-600">{{ error }}</p>
-      </div>
+    <AppAlert v-if="auth.notice && !error" type="info">{{ auth.notice }}</AppAlert>
+    <AppAlert v-if="error">{{ error }}</AppAlert>
 
-      <AppInput
-        v-model="loginForm.email"
-        label="Email"
-        type="email"
-        placeholder="vous@exemple.com"
-        icon="bx bx-envelope"
-        required
-        autocomplete="email"
-      />
+    <AppInput v-model="email" label="Adresse e-mail" type="email" autocomplete="email" icon="bx-envelope" placeholder="vous@exemple.com" required />
+    <AppInput v-model="password" label="Mot de passe" type="password" autocomplete="current-password" icon="bx-lock-alt" required>
+      <template #aside>
+        <RouterLink :to="{ name: 'forgot-password' }" class="text-[13px] font-medium text-primary-600 hover:underline">Mot de passe oublié ?</RouterLink>
+      </template>
+    </AppInput>
 
-      <div class="field">
-        <AppInput
-          v-model="loginForm.password"
-          label="Mot de passe"
-          :type="showPassword ? 'text' : 'password'"
-          placeholder="••••••••"
-          icon="bx bx-lock-alt"
-          required
-          autocomplete="current-password"
-        />
-        <button
-          type="button"
-          class="text-xs text-primary-600 self-end mt-1 showPasswordBtn"
-          @click="showPassword = !showPassword"
-        >
-          <i v-if="showPassword" class="bx bx-hide text-xl" />
-          <i v-else class="bx bx-show text-xl" />
-        </button>
-      </div>
+    <AppButton type="submit" block :loading="loading" :disabled="!email || !password">Se connecter</AppButton>
 
-      <!-- Mot de passe oublié -->
-      <div class="text-right -mt-2">
-        <RouterLink to="/auth/forgot-password" class="text-xs text-primary-600">
-          Mot de passe oublié ?
-        </RouterLink>
-      </div>
-
-      <AppButton type="submit" :loading="loading" full class="mt-2"> Se connecter </AppButton>
-    </form>
-
-    <!-- Footer -->
-    <p class="text-center text-sm text-neutral-400 px-6 py-8">
+    <p class="text-center text-sm text-neutral-500">
       Pas encore de compte ?
-      <RouterLink to="/auth/register" class="text-primary-600 font-medium"> S'inscrire </RouterLink>
+      <RouterLink :to="{ name: 'register' }" class="font-medium text-primary-600 hover:underline">Créer un compte</RouterLink>
     </p>
-  </div>
-</template>
+  </form>
 
-<style scoped>
-.showPasswordBtn{
-  z-index: 2;
-  margin-top: -35px;
-  margin-right: 10px;
-  cursor: pointer;
-}
-</style>
+  <!-- Étape 2 : code MFA -->
+  <form v-else class="space-y-5" novalidate @submit.prevent="submitCode">
+    <button type="button" class="-ml-1 flex items-center gap-1 text-sm text-neutral-500 hover:text-neutral-800" @click="backToCredentials">
+      <i class="bx bx-left-arrow-alt text-lg" />Retour
+    </button>
+    <div>
+      <div class="mb-4 grid size-12 place-items-center rounded-xl bg-primary-50 text-2xl text-primary-600">
+        <i class="bx" :class="challenge.method === 'AUTHENTICATOR' ? 'bx-mobile-alt' : 'bx-envelope'" />
+      </div>
+      <h1 class="text-[1.7rem] font-semibold tracking-tight">Vérification en deux étapes</h1>
+      <p class="mt-1.5 text-neutral-500">{{ codeText }}</p>
+    </div>
+
+    <AppAlert v-if="error">{{ error }}</AppAlert>
+    <AppAlert v-else-if="resendInfo" type="success">{{ resendInfo }}</AppAlert>
+
+    <CodeInput ref="codeInput" v-model="code" :disabled="loading" :invalid="!!error" @complete="submitCode" />
+
+    <AppButton type="submit" block :loading="loading" :disabled="code.length !== 6">Vérifier</AppButton>
+
+    <p v-if="challenge.method === 'EMAIL'" class="text-center text-sm text-neutral-500">
+      Vous n’avez rien reçu ?
+      <button type="button" class="font-medium text-primary-600 hover:underline disabled:text-neutral-400 disabled:no-underline" :disabled="cooldown > 0" @click="resend">
+        {{ cooldown > 0 ? `Renvoyer le code (${cooldown} s)` : 'Renvoyer le code' }}
+      </button>
+    </p>
+  </form>
+</template>

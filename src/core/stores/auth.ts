@@ -1,125 +1,103 @@
 import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
-import api from '@/core/lib/api'
-import {
-  saveTokens,
-  clearTokens,
-  getAccessToken,
-  removeItem,
-  USER_CACHE_KEY,
-  saveItem,
-  getItem,
-} from '@/core/lib/storage'
-import { extractMessage } from '@/core/lib/error'
-import type {
-  AuthUser,
-  LoginPayload,
-  RegisterPayload,
-  LoginResponse,
-} from '@/shared/types'
+import { computed, ref } from 'vue'
+import { api, type SessionEndReason } from '@/core/http/client'
+import { ApiError } from '@/core/http/errors'
+import { clearSession, getStoredUser, getTokens, saveTokens, saveUser } from '@/core/session/storage'
+import type { AuthResponse, LoginPayload, MfaChallenge, RegisterPayload, SessionUser } from '@/shared/types/auth'
 
-// ============================================================
-// STORE AUTH — session utilisateur
-// ============================================================
+const END_MESSAGES: Record<SessionEndReason, string> = {
+  expired: 'Votre session a expiré. Reconnectez-vous.',
+  disabled: 'Votre compte est désactivé. Contactez le propriétaire de votre organisation.',
+  'organization-deleted': 'Votre organisation a été supprimée.',
+}
 
 export const useAuthStore = defineStore('auth', () => {
-  // ── State ─────────────────────────────────────────────────
-  const user = ref<AuthUser | null>(null)
-  const loading = ref(false)
-  const error = ref<string | null>(null)
+  const user = ref<SessionUser | null>(getTokens() ? getStoredUser() : null)
+  /** Message affiché sur l'écran de connexion après une fin de session forcée */
+  const notice = ref<string | null>(null)
 
-  // ── Getters ───────────────────────────────────────────────
-  const isLoggedIn = computed(() => !!user.value && !!getAccessToken())
-  const isAdmin = computed(() => user.value?.role === 'admin')
-  const displayName = computed(
-    () => (user.value?.metadata?.display_name as string | null) ?? user.value?.email ?? 'Utilisateur',
+  const isLoggedIn = computed(() => !!user.value)
+  const isOwner = computed(() => user.value?.role === 'OWNER')
+  const fullName = computed(() => (user.value ? `${user.value.firstName} ${user.value.lastName}` : ''))
+  const initials = computed(() =>
+    user.value ? `${user.value.firstName[0] ?? ''}${user.value.lastName[0] ?? ''}`.toUpperCase() : '',
   )
 
-  // ── Actions ───────────────────────────────────────────────
-
-  async function login(payload: LoginPayload): Promise<void> {
-    loading.value = true
-    error.value = null
-    try {
-      const { data } = await api.post<LoginResponse>('/api/auth/login', payload)
-      saveTokens({
-        accessToken: data.accessToken,
-        refreshToken: data.refreshToken,
-        expiresAt: data.expiresAt,
-      })
-      user.value = {
-        id: data.user.id,
-        email: data.user.email,
-        role: data.user.role,
-        metadata: {},
-      }
-    } catch (err: unknown) {
-      error.value = extractMessage(err) ?? 'Identifiants invalides.'
-      throw err
-    } finally {
-      loading.value = false
+  async function openSession(data: AuthResponse): Promise<void> {
+    // La webapp est réservée aux membres d'une organisation : un ADMIN utilise le backoffice
+    if (data.user.role === 'ADMIN' || !data.user.organizationId) {
+      await api
+        .post('/auth/logout', undefined, { headers: { Authorization: `Bearer ${data.accessToken}` } })
+        .catch(() => {})
+      throw new ApiError('ADMIN_NOT_ALLOWED', 'Ce compte est un compte administrateur : connectez-vous au backoffice.')
     }
+    saveTokens({ accessToken: data.accessToken, refreshToken: data.refreshToken })
+    saveUser(data.user)
+    user.value = data.user
+    notice.value = null
+  }
+
+  /** Renvoie la vérification à faire si la MFA est active, sinon ouvre la session */
+  async function login(payload: LoginPayload): Promise<MfaChallenge | null> {
+    const res = await api.post<AuthResponse | MfaChallenge>('/auth/login', payload)
+    if ('mfaRequired' in res) return res
+    await openSession(res)
+    return null
+  }
+
+  async function verifyMfa(challengeId: string, code: string): Promise<void> {
+    await openSession(await api.post<AuthResponse>('/auth/mfa/verify', { challengeId, code }))
+  }
+
+  async function resendMfa(challengeId: string): Promise<string> {
+    const res = await api.post<{ expiresAt: string }>('/auth/mfa/resend', { challengeId })
+    return res.expiresAt
   }
 
   async function register(payload: RegisterPayload): Promise<void> {
-    loading.value = true
-    error.value = null
-    try {
-      await api.post('/api/auth/register', payload)
-    } catch (err: unknown) {
-      error.value = extractMessage(err) ?? "Erreur lors de l'inscription."
-      throw err
-    } finally {
-      loading.value = false
-    }
+    await api.post('/auth/register', payload)
+  }
+
+  async function forgotPassword(email: string): Promise<void> {
+    await api.post('/auth/forgot-password', { email })
+  }
+
+  async function resetPassword(token: string, password: string): Promise<void> {
+    await api.post('/auth/reset-password', { token, password })
   }
 
   async function logout(): Promise<void> {
     try {
-      await api.post('/api/auth/logout')
-    } finally {
-      user.value = null
-      clearTokens()
-      removeItem(USER_CACHE_KEY)
-    }
-  }
-
-  async function fetchMe(force = false): Promise<void> {
-    // Lire depuis le cache d'abord
-    if (!force) {
-      const cached = getItem(USER_CACHE_KEY) as AuthUser | null
-      if (cached) {
-        user.value = cached
-        return
-      }
-    }
-    try {
-      const { data } = await api.get<AuthUser>('/api/auth/me')
-      user.value = data
-      saveItem(USER_CACHE_KEY, data)
+      if (getTokens()) await api.post('/auth/logout')
     } catch {
+      // Session déjà invalide côté API : on ferme quand même la session locale
+    } finally {
+      clearSession()
       user.value = null
-      clearTokens()
-      removeItem(USER_CACHE_KEY)
     }
   }
 
-  function clearError(): void {
-    error.value = null
+  /** Fin de session décidée par l'API (jeton révoqué, compte bloqué…) */
+  function endSession(reason: SessionEndReason): void {
+    clearSession()
+    user.value = null
+    notice.value = END_MESSAGES[reason]
   }
 
-  // ── Return ────────────────────────────────────────────────
   return {
     user,
-    loading,
-    error,
+    notice,
     isLoggedIn,
-    isAdmin,
-    displayName,
+    isOwner,
+    fullName,
+    initials,
     login,
+    verifyMfa,
+    resendMfa,
     register,
+    forgotPassword,
+    resetPassword,
     logout,
-    fetchMe,
-    clearError,
+    endSession,
   }
 })
