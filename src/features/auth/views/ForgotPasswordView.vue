@@ -28,7 +28,7 @@ async function submit() {
 
 <template>
   <div v-if="sent" class="text-center">
-    <div class="mx-auto mb-5 grid size-14 place-items-center rounded-2xl bg-primary-50 text-3xl text-primary-600"><i class="bx bx-envelope" /></div>
+    <div class="mx-auto mb-5 grid size-14 place-items-center rounded-2xl bg-primary-50 text-3xl text-primary-600"><i aria-hidden="true" class="bx bx-envelope" /></div>
     <h1 class="text-[1.7rem] font-semibold tracking-tight">Vérifiez vos e-mails</h1>
     <p class="mt-2 text-neutral-500">
       Si un compte existe pour <b class="text-neutral-800">{{ email }}</b>, vous allez recevoir un lien pour choisir un nouveau mot de passe. Il est valable 1 heure.
@@ -38,7 +38,7 @@ async function submit() {
 
   <form v-else class="space-y-5" novalidate @submit.prevent="submit">
     <RouterLink :to="{ name: 'login' }" class="-ml-1 flex w-fit items-center gap-1 text-sm text-neutral-500 hover:text-neutral-800">
-      <i class="bx bx-left-arrow-alt text-lg" />Retour à la connexion
+      <i aria-hidden="true" class="bx bx-left-arrow-alt text-lg" />Retour à la connexion
     </RouterLink>
     <div>
       <h1 class="text-[1.7rem] font-semibold tracking-tight">Mot de passe oublié</h1>

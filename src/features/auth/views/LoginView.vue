@@ -134,11 +134,11 @@ onBeforeUnmount(() => clearInterval(timer))
   <!-- Étape 2 : code MFA -->
   <form v-else class="space-y-5" novalidate @submit.prevent="submitCode">
     <button type="button" class="-ml-1 flex items-center gap-1 text-sm text-neutral-500 hover:text-neutral-800" @click="backToCredentials">
-      <i class="bx bx-left-arrow-alt text-lg" />Retour
+      <i aria-hidden="true" class="bx bx-left-arrow-alt text-lg" />Retour
     </button>
     <div>
       <div class="mb-4 grid size-12 place-items-center rounded-xl bg-primary-50 text-2xl text-primary-600">
-        <i class="bx" :class="challenge.method === 'AUTHENTICATOR' ? 'bx-mobile-alt' : 'bx-envelope'" />
+        <i aria-hidden="true" class="bx" :class="challenge.method === 'AUTHENTICATOR' ? 'bx-mobile-alt' : 'bx-envelope'" />
       </div>
       <h1 class="text-[1.7rem] font-semibold tracking-tight">Vérification en deux étapes</h1>
       <p class="mt-1.5 text-neutral-500">{{ codeText }}</p>

@@ -10,6 +10,8 @@ declare module 'vue-router' {
     guest?: boolean
     ownerOnly?: boolean
     title?: string
+    /** Écran plein sur mobile (sans barre du haut ni navigation du bas) */
+    mobileFullscreen?: boolean
   }
 }
 
@@ -47,7 +49,17 @@ const router = createRouter({
       children: [
         { path: '', redirect: { name: 'invoices' } },
         { path: 'home', name: 'home', component: () => import('@/features/app/views/ComingSoonView.vue'), meta: { title: 'Accueil' } },
-        { path: 'invoices', name: 'invoices', component: () => import('@/features/app/views/ComingSoonView.vue'), meta: { title: 'Factures' } },
+        {
+          path: 'invoices',
+          component: () => import('@/features/invoices/views/InvoicesView.vue'),
+          meta: { title: 'Factures' },
+          children: [
+            { path: '', name: 'invoices', component: () => import('@/features/invoices/views/InvoiceEmptyPane.vue') },
+            { path: 'new', name: 'invoice-new', component: () => import('@/features/invoices/views/InvoiceFormPane.vue'), meta: { title: 'Nouvelle facture', mobileFullscreen: true } },
+            { path: ':id', name: 'invoice', component: () => import('@/features/invoices/views/InvoiceDetailPane.vue'), props: true, meta: { mobileFullscreen: true } },
+            { path: ':id/edit', name: 'invoice-edit', component: () => import('@/features/invoices/views/InvoiceFormPane.vue'), props: true, meta: { title: 'Modifier la facture', mobileFullscreen: true } },
+          ],
+        },
         { path: 'organization', name: 'organization', component: () => import('@/features/app/views/ComingSoonView.vue'), meta: { title: 'Organisation' } },
         { path: 'team', name: 'team', component: () => import('@/features/app/views/ComingSoonView.vue'), meta: { title: 'Équipe', ownerOnly: true } },
         { path: 'profile', name: 'profile', component: () => import('@/features/app/views/ComingSoonView.vue'), meta: { title: 'Profil' } },

@@ -40,14 +40,14 @@ async function submit() {
 
 <template>
   <div v-if="!token" class="text-center">
-    <div class="mx-auto mb-5 grid size-14 place-items-center rounded-2xl bg-danger-50 text-3xl text-danger-700"><i class="bx bx-link-alt" /></div>
+    <div class="mx-auto mb-5 grid size-14 place-items-center rounded-2xl bg-danger-50 text-3xl text-danger-700"><i aria-hidden="true" class="bx bx-link-alt" /></div>
     <h1 class="text-[1.7rem] font-semibold tracking-tight">Lien incomplet</h1>
     <p class="mt-2 text-neutral-500">Ce lien ne contient pas de code de sécurité. Ouvrez le lien reçu par e-mail, ou demandez-en un nouveau.</p>
     <AppButton :to="{ name: 'forgot-password' }" class="mt-7" block>Demander un nouveau lien</AppButton>
   </div>
 
   <div v-else-if="done" class="text-center">
-    <div class="mx-auto mb-5 grid size-14 place-items-center rounded-2xl bg-success-50 text-3xl text-success-700"><i class="bx bx-check" /></div>
+    <div class="mx-auto mb-5 grid size-14 place-items-center rounded-2xl bg-success-50 text-3xl text-success-700"><i aria-hidden="true" class="bx bx-check" /></div>
     <h1 class="text-[1.7rem] font-semibold tracking-tight">Mot de passe enregistré</h1>
     <p class="mt-2 text-neutral-500">Vous pouvez maintenant vous connecter avec votre nouveau mot de passe.</p>
     <AppButton :to="{ name: 'login' }" class="mt-7" block>Se connecter</AppButton>

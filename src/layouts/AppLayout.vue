@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/core/stores/auth'
 import { useOrganizationStore } from '@/core/stores/organization'
 import BrandLogo from '@/shared/components/BrandLogo.vue'
@@ -9,6 +9,9 @@ import OrganizationStatusBanner from '@/features/app/components/OrganizationStat
 const auth = useAuthStore()
 const org = useOrganizationStore()
 const router = useRouter()
+const route = useRoute()
+// Détail ou formulaire en plein écran sur mobile : ils ont leur propre barre du haut et leurs actions en bas
+const fullscreen = computed(() => !!route.meta.mobileFullscreen)
 const menuOpen = ref(false)
 
 const NAV = [
@@ -46,7 +49,7 @@ async function logout() {
         class="flex w-[68px] flex-col items-center gap-1 rounded-xl py-2.5 text-[11px] text-primary-100 transition hover:bg-white/5"
         active-class="!bg-white/10 !text-white"
       >
-        <i class="bx text-[22px]" :class="item.icon" />{{ item.label }}
+        <i aria-hidden="true" class="bx text-[22px]" :class="item.icon" />{{ item.label }}
       </RouterLink>
       <div class="relative z-30 mt-auto">
         <button
@@ -63,15 +66,15 @@ async function logout() {
             <div class="mt-1 text-xs text-neutral-400">{{ org.organization?.name }} · {{ roleLabel }}</div>
           </div>
           <button class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-danger-700 hover:bg-danger-50" @click="logout">
-            <i class="bx bx-log-out text-lg" />Se déconnecter
+            <i aria-hidden="true" class="bx bx-log-out text-lg" />Se déconnecter
           </button>
         </div>
       </div>
     </nav>
 
-    <div class="flex min-h-dvh min-w-0 flex-col pb-16 lg:pb-0">
+    <div class="flex min-h-dvh min-w-0 flex-col lg:h-dvh lg:overflow-hidden" :class="fullscreen ? 'pb-0' : 'pb-16 lg:pb-0'">
       <!-- Barre du haut (mobile) -->
-      <header class="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-neutral-200 bg-white px-4 lg:hidden">
+      <header v-if="!fullscreen" class="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-neutral-200 bg-white px-4 lg:hidden">
         <RouterLink to="/app"><BrandLogo :size="30" /></RouterLink>
         <button class="grid size-9 place-items-center rounded-full bg-coral-500 text-sm font-semibold text-white" @click="menuOpen = !menuOpen">
           {{ auth.initials }}
@@ -82,17 +85,17 @@ async function logout() {
             <div class="text-sm text-neutral-500">{{ auth.user?.email }}</div>
           </div>
           <button class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-danger-700 hover:bg-danger-50" @click="logout">
-            <i class="bx bx-log-out text-lg" />Se déconnecter
+            <i aria-hidden="true" class="bx bx-log-out text-lg" />Se déconnecter
           </button>
         </div>
       </header>
 
       <OrganizationStatusBanner />
-      <main class="flex-1"><RouterView /></main>
+      <main class="min-h-0 flex-1 lg:overflow-y-auto"><RouterView /></main>
     </div>
 
     <!-- Navigation du bas (mobile) -->
-    <nav class="fixed inset-x-0 bottom-0 z-20 flex h-16 items-center justify-around border-t border-neutral-200 bg-white lg:hidden" aria-label="Navigation">
+    <nav v-if="!fullscreen" class="fixed inset-x-0 bottom-0 z-20 flex h-16 items-center justify-around border-t border-neutral-200 bg-white lg:hidden" aria-label="Navigation">
       <RouterLink
         v-for="item in nav"
         :key="item.name"
@@ -100,7 +103,7 @@ async function logout() {
         class="flex flex-col items-center gap-0.5 text-[11px] text-neutral-500"
         active-class="!text-primary-600 font-semibold"
       >
-        <i class="bx text-[22px]" :class="item.icon" />{{ item.label }}
+        <i aria-hidden="true" class="bx text-[22px]" :class="item.icon" />{{ item.label }}
       </RouterLink>
     </nav>
   </div>
