@@ -19,7 +19,9 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     // Landing page : reste accessible pendant une maintenance
-    { path: '/', name: 'landing', component: () => import('@/features/landing/LandingView.vue') },
+    { path: '/', name: 'landing', component: () => import('@/features/landing/views/LandingView.vue') },
+    { path: '/conditions', name: 'terms', component: () => import('@/features/landing/views/TermsView.vue'), meta: { title: 'Conditions d’utilisation' } },
+    { path: '/confidentialite', name: 'privacy', component: () => import('@/features/landing/views/PrivacyView.vue'), meta: { title: 'Confidentialité' } },
 
     // Écrans publics de l'app
     {
@@ -68,7 +70,7 @@ const router = createRouter({
 
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
-  scrollBehavior: () => ({ top: 0 }),
+  scrollBehavior: (to) => (to.hash ? { el: to.hash, behavior: 'smooth' } : { top: 0 }),
 })
 
 router.beforeEach(async (to) => {
