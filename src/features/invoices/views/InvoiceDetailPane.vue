@@ -34,6 +34,17 @@ async function load() {
 }
 onMounted(load)
 
+// PDF : impression du document seul (voir @media print dans main.css). Le titre de la page devient
+// le nom de fichier proposé par « Enregistrer au format PDF ».
+function downloadPdf() {
+  menuOpen.value = false
+  if (!invoice.value) return
+  const previous = document.title
+  document.title = `Facture ${invoice.value.number}`
+  window.addEventListener('afterprint', () => (document.title = previous), { once: true })
+  window.print()
+}
+
 function askFromMenu(action: 'cancel' | 'delete') {
   menuOpen.value = false
   ask(action)
@@ -52,10 +63,13 @@ const DIALOGS = {
     <header class="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-neutral-200 bg-white px-2 lg:hidden">
       <RouterLink :to="{ name: 'invoices' }" class="grid size-10 place-items-center text-2xl" aria-label="Retour à la liste"><i aria-hidden="true" class="bx bx-left-arrow-alt" /></RouterLink>
       <span class="flex-1 truncate font-semibold">{{ invoice?.number ?? 'Facture' }}</span>
-      <div v-if="can.cancel || can.delete" class="relative">
+      <div v-if="invoice" class="relative">
         <button class="grid size-10 place-items-center text-2xl" aria-label="Autres actions" @click="menuOpen = !menuOpen"><i aria-hidden="true" class="bx bx-dots-vertical-rounded" /></button>
         <div v-if="menuOpen" class="fixed inset-0 z-20" @click="menuOpen = false" />
         <div v-if="menuOpen" class="absolute top-11 right-1 z-30 w-56 rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl">
+          <button class="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left hover:bg-neutral-50" @click="downloadPdf">
+            <i aria-hidden="true" class="bx bx-download text-lg" />Télécharger en PDF
+          </button>
           <button v-if="can.cancel" class="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-danger-700 hover:bg-danger-50" @click="askFromMenu('cancel')">
             <i aria-hidden="true" class="bx bx-x-circle text-lg" />Annuler la facture
           </button>
@@ -86,6 +100,7 @@ const DIALOGS = {
             <AppButton v-if="can.edit" variant="outline" icon="bx-pencil" :to="{ name: 'invoice-edit', params: { id: invoice.id } }">Modifier</AppButton>
             <AppButton v-if="can.pay" icon="bx-check-circle" class="!bg-success-700" @click="ask('pay')">Marquer payée</AppButton>
             <AppButton v-if="can.cancel" variant="outline" icon="bx-x-circle" class="!text-danger-700" @click="ask('cancel')">Annuler</AppButton>
+            <AppButton variant="outline" icon="bx-download" @click="downloadPdf">PDF</AppButton>
             <AppButton v-if="can.delete" variant="outline" icon="bx-trash" class="!px-3 !text-danger-700" aria-label="Supprimer" title="Supprimer" @click="ask('delete')" />
           </div>
         </div>
@@ -102,7 +117,7 @@ const DIALOGS = {
         <AppAlert v-if="error" class="mt-4 max-w-3xl">{{ error }}</AppAlert>
 
         <div class="max-w-3xl lg:mt-5">
-          <InvoiceDocument :invoice="invoice" :organization="org.organization" />
+          <div class="invoice-print"><InvoiceDocument :invoice="invoice" :organization="org.organization" /></div>
           <p v-if="invoice.status === 'DRAFT'" class="mt-4 flex items-start gap-2.5 rounded-xl bg-neutral-100 px-4 py-3 text-sm text-neutral-600">
             <i aria-hidden="true" class="bx bx-info-circle mt-px text-lg" />Un brouillon reste modifiable. Une fois payée, la facture ne peut plus être modifiée ni annulée.
           </p>

@@ -77,6 +77,13 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  /** Après une modification du profil (prénom, nom) */
+  function updateUser(patch: Partial<Pick<SessionUser, 'firstName' | 'lastName'>>): void {
+    if (!user.value) return
+    user.value = { ...user.value, ...patch }
+    saveUser(user.value)
+  }
+
   /** Fin de session décidée par l'API (jeton révoqué, compte bloqué…) */
   function endSession(reason: SessionEndReason): void {
     clearSession()
@@ -98,6 +105,7 @@ export const useAuthStore = defineStore('auth', () => {
     forgotPassword,
     resetPassword,
     logout,
+    updateUser,
     endSession,
   }
 })

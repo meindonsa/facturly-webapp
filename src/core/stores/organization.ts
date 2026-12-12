@@ -19,9 +19,13 @@ export const useOrganizationStore = defineStore('organization', () => {
     }
   }
 
+  function set(value: Organization): void {
+    organization.value = value
+  }
+
   function reset(): void {
     organization.value = null
   }
 
-  return { organization, loading, isActive, load, reset }
+  return { organization, loading, isActive, load, set, reset }
 })
