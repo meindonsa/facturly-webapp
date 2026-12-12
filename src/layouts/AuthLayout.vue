@@ -16,9 +16,9 @@ const SAMPLE = [
       <div class="mt-auto max-w-md">
         <h2 class="text-[2rem] leading-tight font-semibold tracking-tight">La facturation simple pour votre commerce.</h2>
         <ul class="mt-6 space-y-3 text-primary-100">
-          <li class="flex items-center gap-3"><i class="bx bx-receipt text-xl text-coral-500" />Des factures en FCFA en une minute</li>
-          <li class="flex items-center gap-3"><i class="bx bx-check-circle text-xl text-coral-500" />Le suivi de chaque paiement</li>
-          <li class="flex items-center gap-3"><i class="bx bx-group text-xl text-coral-500" />Toute votre équipe sur le même compte</li>
+          <li class="flex items-center gap-3"><i aria-hidden="true" class="bx bx-receipt text-xl text-coral-500" />Des factures en FCFA en une minute</li>
+          <li class="flex items-center gap-3"><i aria-hidden="true" class="bx bx-check-circle text-xl text-coral-500" />Le suivi de chaque paiement</li>
+          <li class="flex items-center gap-3"><i aria-hidden="true" class="bx bx-group text-xl text-coral-500" />Toute votre équipe sur le même compte</li>
         </ul>
       </div>
       <div class="mt-12 max-w-md rounded-2xl bg-white/95 p-5 text-neutral-900 shadow-2xl">
@@ -44,7 +44,7 @@ const SAMPLE = [
       <div class="flex items-center justify-between">
         <RouterLink to="/" class="lg:invisible"><BrandLogo /></RouterLink>
         <RouterLink to="/" class="hidden items-center gap-1 text-sm text-neutral-500 hover:text-neutral-800 sm:flex">
-          <i class="bx bx-left-arrow-alt text-lg" />Retour au site
+          <i aria-hidden="true" class="bx bx-left-arrow-alt text-lg" />Retour au site
         </RouterLink>
       </div>
       <div class="mx-auto flex w-full max-w-[420px] flex-1 flex-col justify-center py-10">

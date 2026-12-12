@@ -11,7 +11,7 @@ const STYLES = {
 
 <template>
   <div role="alert" class="flex items-start gap-2.5 rounded-lg px-3.5 py-3 text-sm" :class="STYLES[type].box">
-    <i class="bx mt-px text-lg" :class="STYLES[type].icon" />
+    <i aria-hidden="true" class="bx mt-px text-lg" :class="STYLES[type].icon" />
     <div class="flex-1"><slot /></div>
   </div>
 </template>

@@ -29,11 +29,11 @@ const VARIANTS = {
     :to="to"
     :type="to ? undefined : type"
     :disabled="to ? undefined : disabled || loading"
-    class="inline-flex h-11 items-center justify-center gap-2 rounded-lg px-5 text-[15px] font-medium transition disabled:cursor-not-allowed disabled:opacity-60"
+    class="inline-flex h-11 items-center justify-center gap-2 rounded-lg px-5 whitespace-nowrap text-[15px] font-medium transition disabled:cursor-not-allowed disabled:opacity-60"
     :class="[VARIANTS[variant], block && 'w-full']"
   >
-    <i v-if="loading" class="bx bx-loader-alt bx-spin text-lg" />
-    <i v-else-if="icon" class="bx text-lg" :class="icon" />
+    <i aria-hidden="true" v-if="loading" class="bx bx-loader-alt bx-spin text-lg" />
+    <i aria-hidden="true" v-else-if="icon" class="bx text-lg" :class="icon" />
     <slot />
   </component>
 </template>

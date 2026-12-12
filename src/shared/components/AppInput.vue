@@ -33,7 +33,7 @@ const inputType = computed(() => (props.type === 'password' && reveal.value ? 't
       class="flex h-11 items-center gap-2 rounded-lg border bg-white px-3 transition focus-within:border-primary-600 focus-within:ring-3 focus-within:ring-primary-50"
       :class="error ? 'border-danger-700' : 'border-neutral-200'"
     >
-      <i v-if="icon" class="bx text-lg text-neutral-400" :class="icon" />
+      <i aria-hidden="true" v-if="icon" class="bx text-lg text-neutral-400" :class="icon" />
       <input
         :id="id"
         v-model.trim="model"
@@ -51,7 +51,7 @@ const inputType = computed(() => (props.type === 'password' && reveal.value ? 't
         :aria-label="reveal ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
         @click="reveal = !reveal"
       >
-        <i class="bx" :class="reveal ? 'bx-hide' : 'bx-show'" />
+        <i aria-hidden="true" class="bx" :class="reveal ? 'bx-hide' : 'bx-show'" />
       </button>
     </div>
     <p v-if="error" class="mt-1.5 text-[13px] text-danger-700">{{ error }}</p>
