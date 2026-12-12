@@ -1,42 +1,39 @@
 <script setup lang="ts">
+import type { RouteLocationRaw } from 'vue-router'
+
 withDefaults(
   defineProps<{
-    variant?: 'primary' | 'secondary' | 'ghost'
-    size?: 'sm' | 'md'
-    full?: boolean
+    variant?: 'primary' | 'outline' | 'ghost' | 'coral'
+    type?: 'button' | 'submit'
     loading?: boolean
     disabled?: boolean
-    type?: 'button' | 'submit' | 'reset'
+    block?: boolean
     icon?: string
-    iconRight?: string
+    /** Rend un lien de navigation stylé comme un bouton */
+    to?: RouteLocationRaw
   }>(),
-  {
-    variant: 'primary',
-    size: 'md',
-    full: false,
-    loading: false,
-    disabled: false,
-    type: 'button',
-  },
+  { variant: 'primary', type: 'button', loading: false, disabled: false, block: false, icon: undefined, to: undefined },
 )
+
+const VARIANTS = {
+  primary: 'bg-primary-600 text-white hover:bg-primary-700',
+  coral: 'bg-coral-500 text-white hover:brightness-95',
+  outline: 'border border-neutral-200 bg-white text-neutral-900 hover:bg-neutral-50',
+  ghost: 'text-neutral-700 hover:bg-neutral-100',
+}
 </script>
 
 <template>
-  <button
-    :type="type"
-    :disabled="disabled || loading"
-    :class="['btn', `btn-${variant}`, size === 'sm' && 'text-sm px-3 py-2', full && 'btn-full']"
+  <component
+    :is="to ? 'RouterLink' : 'button'"
+    :to="to"
+    :type="to ? undefined : type"
+    :disabled="to ? undefined : disabled || loading"
+    class="inline-flex h-11 items-center justify-center gap-2 rounded-lg px-5 text-[15px] font-medium transition disabled:cursor-not-allowed disabled:opacity-60"
+    :class="[VARIANTS[variant], block && 'w-full']"
   >
-    <!-- Spinner loading -->
-    <i v-if="loading" class="bx bx-loader-alt bx-spin text-lg" aria-hidden="true" />
-
-    <!-- Icon gauche -->
-    <i v-else-if="icon" :class="[icon, 'text-lg']" aria-hidden="true" />
-
-    <!-- Label -->
+    <i v-if="loading" class="bx bx-loader-alt bx-spin text-lg" />
+    <i v-else-if="icon" class="bx text-lg" :class="icon" />
     <slot />
-
-    <!-- Icon droite -->
-    <i v-if="iconRight && !loading" :class="[iconRight, 'text-lg']" aria-hidden="true" />
-  </button>
+  </component>
 </template>

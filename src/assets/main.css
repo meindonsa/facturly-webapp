@@ -1,0 +1,53 @@
+@import 'boxicons';
+@import 'tailwindcss';
+
+@theme {
+  /* Couleurs du logo et de la marque */
+  --color-navy-900: #042c53;
+  --color-navy-800: #0c447c;
+  --color-coral-500: #fc6f58;
+  --color-coral-50: #fff0ec;
+
+  --color-primary-50: #e6f1fb;
+  --color-primary-100: #b5d4f4;
+  --color-primary-200: #85b7eb;
+  --color-primary-400: #378add;
+  --color-primary-600: #185fa5;
+  --color-primary-700: #124f8c;
+  --color-primary-800: #0c447c;
+
+  --color-neutral-50: #f9f9f8;
+  --color-neutral-100: #f1f0ee;
+  --color-neutral-200: #e4e3df;
+  --color-neutral-300: #c8c7c2;
+  --color-neutral-400: #9e9d97;
+  --color-neutral-500: #737270;
+  --color-neutral-600: #535250;
+  --color-neutral-700: #3d3d3b;
+  --color-neutral-900: #141413;
+
+  /* Statuts */
+  --color-success-50: #eaf3de;
+  --color-success-700: #3b6d11;
+  --color-danger-50: #fcebeb;
+  --color-danger-700: #a32d2d;
+  --color-warning-50: #fff7e6;
+  --color-warning-700: #8a5a00;
+
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-neutral-50 font-sans text-neutral-900;
+    font-size: 15px;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-primary-600);
+    outline-offset: 2px;
+  }
+}

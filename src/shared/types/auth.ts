@@ -1,52 +1,60 @@
-// ============================================================
-// TYPES AUTH — utilisateur et session
-// Alignés sur le schéma Supabase + proxy Hono
-// ============================================================
+export type UserRole = 'ADMIN' | 'OWNER' | 'COLLABORATOR'
+export type MfaMethod = 'EMAIL' | 'AUTHENTICATOR'
 
-export type AppRole = 'user' | 'admin'
-
-/** Profil métier (table public.profiles) */
-export interface Profile {
+/** Utilisateur renvoyé par login, refresh et mfa/verify */
+export interface SessionUser {
   id: string
-  role: AppRole
-  full_name: string | null
-  created_at: string
-  updated_at: string
+  email: string
+  firstName: string
+  lastName: string
+  role: UserRole
+  organizationId: string | null
 }
 
-/** Réponse de /api/auth/me */
-export interface AuthUser {
-  id: string
-  email: string | null
-  role: string
-  metadata: Record<string, unknown>
+export interface AuthTokens {
+  accessToken: string
+  refreshToken: string
 }
 
-/** Payload de connexion */
+export interface AuthResponse extends AuthTokens {
+  user: SessionUser
+}
+
+/** Réponse de POST /auth/login quand la MFA globale est active */
+export interface MfaChallenge {
+  mfaRequired: true
+  challengeId: string
+  method: MfaMethod
+  emailHint?: string
+  expiresAt: string
+}
+
 export interface LoginPayload {
   email: string
   password: string
 }
 
-/** Payload d'inscription */
 export interface RegisterPayload {
   email: string
   password: string
-  full_name?: string
-}
-
-/** Tokens retournés par login / refresh */
-export interface AuthTokens {
-  accessToken: string
-  refreshToken: string
-  expiresAt: number
-}
-
-/** Réponse complète du login */
-export interface LoginResponse extends AuthTokens {
-  user: {
-    id: string
-    email: string | null
-    role: string
+  firstName: string
+  lastName: string
+  organization: {
+    name: string
+    email?: string
+    phone?: string
+    address?: string
   }
+}
+
+/** Réponse de GET /me */
+export interface Me {
+  id: string
+  email: string
+  firstName: string
+  lastName: string
+  fullName: string
+  role: UserRole
+  organization: { id: string; name: string } | null
+  createdAt: string
 }

@@ -1,62 +1,51 @@
 <script setup lang="ts">
-import { useAuth } from '../composables/useAuth'
-import { useRouter } from 'vue-router'
+import { ref } from 'vue'
+import { useAuthStore } from '@/core/stores/auth'
+import { toApiError } from '@/core/http/errors'
 import AppInput from '@/shared/components/AppInput.vue'
 import AppButton from '@/shared/components/AppButton.vue'
-import { onMounted } from 'vue'
+import AppAlert from '@/shared/components/AppAlert.vue'
 
-const router = useRouter()
-const { forgotEmail, forgotSent, loading, submitForgotPassword } = useAuth()
-onMounted(() => {
-  useAuth().clearError()
-})
+const auth = useAuthStore()
+const email = ref('')
+const loading = ref(false)
+const error = ref<string | null>(null)
+const sent = ref(false)
+
+async function submit() {
+  error.value = null
+  loading.value = true
+  try {
+    await auth.forgotPassword(email.value)
+    sent.value = true
+  } catch (e) {
+    error.value = toApiError(e).message
+  } finally {
+    loading.value = false
+  }
+}
 </script>
 
 <template>
-  <div class="min-h-dvh bg-white flex flex-col">
-    <!-- En-tête -->
-    <div class="px-6 pt-12 pb-6">
-      <button class="icon-btn mb-6" aria-label="Retour" @click="router.back()">
-        <i class="bx bx-chevron-left text-xl" aria-hidden="true" />
-      </button>
-      <h1 class="text-2xl font-medium text-neutral-900">Mot de passe oublié</h1>
-      <p class="text-sm text-neutral-400 mt-1">
-        Saisissez votre email pour recevoir un lien de réinitialisation.
-      </p>
-    </div>
-
-    <!-- Confirmation envoi -->
-    <div
-      v-if="forgotSent"
-      class="flex-1 px-6 flex flex-col items-center justify-center gap-4 text-center"
-    >
-      <div class="w-16 h-16 bg-green-50 rounded-full flex items-center justify-center">
-        <i class="bx bx-check text-green-500 text-4xl" aria-hidden="true" />
-      </div>
-      <div>
-        <p class="font-medium text-neutral-900">Email envoyé !</p>
-        <p class="text-sm text-neutral-400 mt-1">
-          Vérifiez votre boîte mail et suivez le lien pour réinitialiser votre mot de passe.
-        </p>
-      </div>
-      <RouterLink to="/auth/login" class="text-primary-600 text-sm font-medium">
-        Retour à la connexion
-      </RouterLink>
-    </div>
-
-    <!-- Formulaire -->
-    <form v-else class="flex-1 px-6 flex flex-col gap-4" @submit.prevent="submitForgotPassword">
-      <AppInput
-        v-model="forgotEmail"
-        label="Email"
-        type="email"
-        placeholder="vous@exemple.com"
-        icon="bx bx-envelope"
-        required
-        autocomplete="email"
-      />
-
-      <AppButton type="submit" :loading="loading" full class="mt-2"> Envoyer le lien </AppButton>
-    </form>
+  <div v-if="sent" class="text-center">
+    <div class="mx-auto mb-5 grid size-14 place-items-center rounded-2xl bg-primary-50 text-3xl text-primary-600"><i class="bx bx-envelope" /></div>
+    <h1 class="text-[1.7rem] font-semibold tracking-tight">Vérifiez vos e-mails</h1>
+    <p class="mt-2 text-neutral-500">
+      Si un compte existe pour <b class="text-neutral-800">{{ email }}</b>, vous allez recevoir un lien pour choisir un nouveau mot de passe. Il est valable 1 heure.
+    </p>
+    <AppButton :to="{ name: 'login' }" class="mt-7" variant="outline" block>Retour à la connexion</AppButton>
   </div>
+
+  <form v-else class="space-y-5" novalidate @submit.prevent="submit">
+    <RouterLink :to="{ name: 'login' }" class="-ml-1 flex w-fit items-center gap-1 text-sm text-neutral-500 hover:text-neutral-800">
+      <i class="bx bx-left-arrow-alt text-lg" />Retour à la connexion
+    </RouterLink>
+    <div>
+      <h1 class="text-[1.7rem] font-semibold tracking-tight">Mot de passe oublié</h1>
+      <p class="mt-1.5 text-neutral-500">Saisissez votre adresse e-mail, nous vous enverrons un lien pour en choisir un nouveau.</p>
+    </div>
+    <AppAlert v-if="error">{{ error }}</AppAlert>
+    <AppInput v-model="email" label="Adresse e-mail" type="email" autocomplete="email" icon="bx-envelope" required />
+    <AppButton type="submit" block :loading="loading" :disabled="!email">Envoyer le lien</AppButton>
+  </form>
 </template>

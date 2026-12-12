@@ -1,103 +1,78 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { authGuard, guestGuard } from '@/core/router/guards.ts'
+import { useAuthStore } from '@/core/stores/auth'
+import { usePlatformStore } from '@/core/stores/platform'
+
+declare module 'vue-router' {
+  interface RouteMeta {
+    /** Partie app (sous /app ou liens reçus par e-mail) : soumise au mode maintenance */
+    app?: boolean
+    requiresAuth?: boolean
+    guest?: boolean
+    ownerOnly?: boolean
+    title?: string
+  }
+}
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
-    // ── Redirection racine ──────────────────────────────────
-    {
-      path: '/',
-      redirect: '/dashboard',
-    },
+    // Landing page : reste accessible pendant une maintenance
+    { path: '/', name: 'landing', component: () => import('@/features/landing/LandingView.vue') },
 
+    // Écrans publics de l'app
     {
-      path: '/auth',
-      meta: { guest: true },
-      beforeEnter: guestGuard,
+      path: '/app',
+      component: () => import('@/layouts/AuthLayout.vue'),
+      meta: { app: true, guest: true },
       children: [
-        {
-          path: 'login',
-          name: 'login',
-          component: () => import('@/features/auth/views/LoginView.vue'),
-        },
-        {
-          path: 'register',
-          name: 'register',
-          component: () => import('@/features/auth/views/RegisterView.vue'),
-        },
-        {
-          path: 'forgot-password',
-          name: 'forgot-password',
-          component: () => import('@/features/auth/views/ForgotPasswordView.vue'),
-        },
-        {
-          path: 'reset-password',
-          name: 'reset-password',
-          component: () => import('@/features/auth/views/ResetPasswordView.vue'),
-        },
+        { path: 'login', name: 'login', component: () => import('@/features/auth/views/LoginView.vue'), meta: { title: 'Connexion' } },
+        { path: 'register', name: 'register', component: () => import('@/features/auth/views/RegisterView.vue'), meta: { title: 'Créer un compte' } },
+        { path: 'forgot-password', name: 'forgot-password', component: () => import('@/features/auth/views/ForgotPasswordView.vue'), meta: { title: 'Mot de passe oublié' } },
       ],
     },
 
+    // Lien envoyé par l'API (réinitialisation, invitation, premier mot de passe) : <FRONTEND_URL>/reset-password?token=…
     {
-      path: '/',
-      meta: { requiresAuth: true },
-      beforeEnter: authGuard,
-      component: () => import('@/core/layout/DashboardLayout.vue'),
+      path: '/reset-password',
+      component: () => import('@/layouts/AuthLayout.vue'),
+      meta: { app: true },
+      children: [{ path: '', name: 'reset-password', component: () => import('@/features/auth/views/ResetPasswordView.vue'), meta: { title: 'Nouveau mot de passe' } }],
+    },
+
+    // Partie connectée
+    {
+      path: '/app',
+      component: () => import('@/layouts/AppLayout.vue'),
+      meta: { app: true, requiresAuth: true },
       children: [
-        {
-          path: 'dashboard',
-          name: 'dashboard',
-          component: () => import('@/features/home/views/HomeView.vue'),
-        },
-
-        // Factures
-        {
-          path: 'invoices',
-          name: 'invoices',
-          component: () => import('@/features/invoices/views/InvoiceListView.vue'),
-        },
-        {
-          path: 'invoices/create',
-          name: 'invoices-create',
-          component: () => import('@/features/invoices/views/InvoiceCreateView.vue'),
-        },
-        {
-          path: 'invoices/:id',
-          name: 'invoices-detail',
-          component: () => import('@/features/invoices/views/InvoiceDetailView.vue'),
-          props: true,
-        },
-        {
-          path: 'invoices/:id/edit',
-          name: 'invoices-edit',
-          component: () => import('@/features/invoices/views/InvoiceCreateView.vue'),
-          props: (route) => ({ id: route.params.id, isEdit: true }),
-        },
-
-        // Entreprise
-        {
-          path: 'company',
-          name: 'company',
-          component: () => import('@/features/company/views/CompanyView.vue'),
-        },
-
-        // Profil
-        {
-          path: 'profile',
-          name: 'profile',
-          component: () => import('@/features/profile/views/ProfileView.vue'),
-        },
+        { path: '', redirect: { name: 'invoices' } },
+        { path: 'home', name: 'home', component: () => import('@/features/app/views/ComingSoonView.vue'), meta: { title: 'Accueil' } },
+        { path: 'invoices', name: 'invoices', component: () => import('@/features/app/views/ComingSoonView.vue'), meta: { title: 'Factures' } },
+        { path: 'organization', name: 'organization', component: () => import('@/features/app/views/ComingSoonView.vue'), meta: { title: 'Organisation' } },
+        { path: 'team', name: 'team', component: () => import('@/features/app/views/ComingSoonView.vue'), meta: { title: 'Équipe', ownerOnly: true } },
+        { path: 'profile', name: 'profile', component: () => import('@/features/app/views/ComingSoonView.vue'), meta: { title: 'Profil' } },
       ],
     },
 
-    {
-      path: '/:pathMatch(.*)*',
-      name: 'not-found',
-      redirect: '/dashboard',
-    },
+    { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
-
   scrollBehavior: () => ({ top: 0 }),
+})
+
+router.beforeEach(async (to) => {
+  const platform = usePlatformStore()
+  if (to.meta.app && !platform.checked) await platform.check()
+
+  const auth = useAuthStore()
+  if (to.meta.requiresAuth && !auth.isLoggedIn) {
+    return { name: 'login', query: to.fullPath !== '/app' ? { redirect: to.fullPath } : {} }
+  }
+  if (to.meta.guest && auth.isLoggedIn) return { name: 'invoices' }
+  if (to.meta.ownerOnly && !auth.isOwner) return { name: 'invoices' }
+})
+
+router.afterEach((to) => {
+  document.title = to.meta.title ? `${to.meta.title} · Facturly` : 'Facturly · La facturation simple en FCFA'
 })
 
 export default router
