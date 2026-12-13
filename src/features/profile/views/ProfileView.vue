@@ -41,7 +41,7 @@ async function logout() {
       <MfaCard />
       <SessionsCard ref="sessions" />
       <div class="flex justify-center pt-2 lg:hidden">
-        <AppButton variant="ghost" icon="bx-log-out" class="text-danger-700" @click="logout">Se déconnecter</AppButton>
+        <AppButton variant="ghost" icon="bx-log-out" class="!text-danger-700" @click="logout">Se déconnecter</AppButton>
       </div>
     </div>
   </div>

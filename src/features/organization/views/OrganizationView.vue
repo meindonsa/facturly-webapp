@@ -6,6 +6,7 @@ import { toApiError } from '@/core/http/errors'
 import AppAlert from '@/shared/components/AppAlert.vue'
 import AppButton from '@/shared/components/AppButton.vue'
 import AppInput from '@/shared/components/AppInput.vue'
+import ConfirmDialog from '@/shared/components/ConfirmDialog.vue'
 import OrgAvatar from '@/shared/components/OrgAvatar.vue'
 import PageHeader from '@/shared/components/PageHeader.vue'
 import SectionCard from '@/shared/components/SectionCard.vue'
@@ -88,26 +89,50 @@ async function saveInfo() {
   }
 }
 
-// Logo : l'API attend une adresse web (pas encore d'envoi de fichier)
-const logoUrl = ref('')
+// Logo : fichier envoyé à l'API, qui le stocke (Cloudflare R2) et renvoie l'organisation à jour
+const LOGO_TYPES = ['image/png', 'image/jpeg', 'image/webp']
+const LOGO_MAX = 1024 * 1024
+const fileInput = ref<HTMLInputElement | null>(null)
+const logoBusy = ref<'upload' | 'remove' | null>(null)
 const logoError = ref<string | null>(null)
-const logoSaving = ref(false)
-const logoSaved = ref(false)
-watch(org, (o) => (logoUrl.value = o?.logoUrl ?? ''), { immediate: true })
+const logoSaved = ref<string | null>(null)
+const confirmRemoveLogo = ref(false)
 
-async function saveLogo() {
-  if (!org.value) return
-  logoSaved.value = false
-  logoError.value = /^https?:\/\/\S+$/.test(logoUrl.value) ? null : 'Saisissez une adresse commençant par https://'
+async function onLogoPicked(e: Event) {
+  const input = e.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = '' // permet de choisir à nouveau le même fichier
+  if (!file || !org.value) return
+  logoSaved.value = null
+  logoError.value = !LOGO_TYPES.includes(file.type)
+    ? 'Format non accepté : utilisez une image PNG, JPG ou WebP.'
+    : file.size > LOGO_MAX
+      ? 'Le logo ne doit pas dépasser 1 Mo.'
+      : null
   if (logoError.value) return
-  logoSaving.value = true
+  logoBusy.value = 'upload'
   try {
-    store.set(await organizationApi.updateLogo(org.value.id, logoUrl.value))
-    logoSaved.value = true
-  } catch (e) {
-    logoError.value = toApiError(e).message
+    store.set(await organizationApi.uploadLogo(org.value.id, file))
+    logoSaved.value = 'Logo enregistré. Il apparaît sur vos factures.'
+  } catch (err) {
+    logoError.value = toApiError(err).message
   } finally {
-    logoSaving.value = false
+    logoBusy.value = null
+  }
+}
+
+async function removeLogo() {
+  if (!org.value) return
+  logoBusy.value = 'remove'
+  logoError.value = logoSaved.value = null
+  try {
+    store.set(await organizationApi.removeLogo(org.value.id))
+    confirmRemoveLogo.value = false
+    logoSaved.value = 'Logo retiré.'
+  } catch (err) {
+    logoError.value = toApiError(err).message
+  } finally {
+    logoBusy.value = null
   }
 }
 
@@ -216,21 +241,38 @@ onMounted(() => {
           </SectionCard>
 
           <!-- Logo -->
-          <SectionCard title="Logo" description="Affiché sur vos factures.">
-            <form class="grid gap-3" novalidate @submit.prevent="saveLogo">
-              <div class="flex items-center gap-3">
-                <OrgAvatar :name="org.name" :logo-url="logoUrl || null" :size="48" />
-                <span class="text-sm text-neutral-500">Aperçu</span>
+          <SectionCard title="Logo" description="Affiché en haut de vos factures.">
+            <div class="grid gap-4">
+              <div class="flex items-center gap-4">
+                <OrgAvatar :name="org.name" :logo-url="org.logoUrl" :size="64" />
+                <p class="text-sm text-neutral-500">PNG, JPG ou WebP, 1 Mo maximum. Un logo carré rend mieux.</p>
               </div>
-              <fieldset :disabled="!canEdit"><AppInput v-model="logoUrl" label="Adresse de l’image" placeholder="https://…" :error="logoError" /></fieldset>
-              <AppAlert v-if="logoSaved" type="success">Logo enregistré.</AppAlert>
-              <AppButton v-if="canEdit" type="submit" variant="outline" :loading="logoSaving" :disabled="logoUrl === (org.logoUrl ?? '')">
-                Enregistrer le logo
-              </AppButton>
-            </form>
+              <AppAlert v-if="logoError">{{ logoError }}</AppAlert>
+              <AppAlert v-else-if="logoSaved" type="success">{{ logoSaved }}</AppAlert>
+              <template v-if="canEdit">
+                <input ref="fileInput" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" aria-label="Choisir un logo" @change="onLogoPicked" />
+                <AppButton variant="outline" icon="bx-upload" :loading="logoBusy === 'upload'" :disabled="!!logoBusy" @click="fileInput?.click()">
+                  {{ org.logoUrl ? 'Changer le logo' : 'Ajouter un logo' }}
+                </AppButton>
+                <AppButton v-if="org.logoUrl" variant="ghost" class="!text-danger-700" :disabled="!!logoBusy" @click="confirmRemoveLogo = true">Retirer le logo</AppButton>
+              </template>
+            </div>
           </SectionCard>
         </div>
       </div>
     </div>
+
+    <ConfirmDialog
+      v-if="confirmRemoveLogo"
+      title="Retirer le logo ?"
+      confirm-label="Retirer"
+      tone="danger"
+      icon="bx-image"
+      :loading="logoBusy === 'remove'"
+      @confirm="removeLogo"
+      @cancel="confirmRemoveLogo = false"
+    >
+      Vos factures afficheront les initiales de l’organisation à la place.
+    </ConfirmDialog>
   </div>
 </template>
