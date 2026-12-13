@@ -19,7 +19,9 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     // Landing page : reste accessible pendant une maintenance
-    { path: '/', name: 'landing', component: () => import('@/features/landing/LandingView.vue') },
+    { path: '/', name: 'landing', component: () => import('@/features/landing/views/LandingView.vue') },
+    { path: '/conditions', name: 'terms', component: () => import('@/features/landing/views/TermsView.vue'), meta: { title: 'Conditions d’utilisation' } },
+    { path: '/confidentialite', name: 'privacy', component: () => import('@/features/landing/views/PrivacyView.vue'), meta: { title: 'Confidentialité' } },
 
     // Écrans publics de l'app
     {
@@ -47,8 +49,8 @@ const router = createRouter({
       component: () => import('@/layouts/AppLayout.vue'),
       meta: { app: true, requiresAuth: true },
       children: [
-        { path: '', redirect: { name: 'invoices' } },
-        { path: 'home', name: 'home', component: () => import('@/features/app/views/ComingSoonView.vue'), meta: { title: 'Accueil' } },
+        { path: '', redirect: { name: 'home' } },
+        { path: 'home', name: 'home', component: () => import('@/features/home/views/HomeView.vue'), meta: { title: 'Accueil' } },
         {
           path: 'invoices',
           component: () => import('@/features/invoices/views/InvoicesView.vue'),
@@ -60,15 +62,15 @@ const router = createRouter({
             { path: ':id/edit', name: 'invoice-edit', component: () => import('@/features/invoices/views/InvoiceFormPane.vue'), props: true, meta: { title: 'Modifier la facture', mobileFullscreen: true } },
           ],
         },
-        { path: 'organization', name: 'organization', component: () => import('@/features/app/views/ComingSoonView.vue'), meta: { title: 'Organisation' } },
-        { path: 'team', name: 'team', component: () => import('@/features/app/views/ComingSoonView.vue'), meta: { title: 'Équipe', ownerOnly: true } },
-        { path: 'profile', name: 'profile', component: () => import('@/features/app/views/ComingSoonView.vue'), meta: { title: 'Profil' } },
+        { path: 'organization', name: 'organization', component: () => import('@/features/organization/views/OrganizationView.vue'), meta: { title: 'Organisation' } },
+        { path: 'team', name: 'team', component: () => import('@/features/team/views/TeamView.vue'), meta: { title: 'Équipe', ownerOnly: true } },
+        { path: 'profile', name: 'profile', component: () => import('@/features/profile/views/ProfileView.vue'), meta: { title: 'Profil' } },
       ],
     },
 
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
-  scrollBehavior: () => ({ top: 0 }),
+  scrollBehavior: (to) => (to.hash ? { el: to.hash, behavior: 'smooth' } : { top: 0 }),
 })
 
 router.beforeEach(async (to) => {
@@ -79,8 +81,8 @@ router.beforeEach(async (to) => {
   if (to.meta.requiresAuth && !auth.isLoggedIn) {
     return { name: 'login', query: to.fullPath !== '/app' ? { redirect: to.fullPath } : {} }
   }
-  if (to.meta.guest && auth.isLoggedIn) return { name: 'invoices' }
-  if (to.meta.ownerOnly && !auth.isOwner) return { name: 'invoices' }
+  if (to.meta.guest && auth.isLoggedIn) return { name: 'home' }
+  if (to.meta.ownerOnly && !auth.isOwner) return { name: 'home' }
 })
 
 router.afterEach((to) => {

@@ -31,6 +31,9 @@ const banner = computed(() => {
 <template>
   <div v-if="banner" role="status" class="flex items-start gap-3 px-4 py-3 text-sm lg:px-8" :class="banner.cls">
     <i aria-hidden="true" class="bx mt-0.5 text-lg" :class="banner.icon" />
-    <p><b class="font-semibold">{{ banner.title }}</b> {{ banner.text }}</p>
+    <p>
+      <b class="font-semibold">{{ banner.title }}</b> {{ banner.text }}
+      <a v-if="org.organization?.status === 'PENDING'" href="/conditions#activation" target="_blank" class="font-medium whitespace-nowrap underline">En savoir plus</a>
+    </p>
   </div>
 </template>
