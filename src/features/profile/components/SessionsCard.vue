@@ -85,7 +85,7 @@ async function revokeAll() {
         <AppButton
           v-if="!s.current"
           variant="ghost"
-          class="!h-9 !px-3 text-sm text-danger-700"
+          class="!h-9 !px-3 text-sm !text-danger-700"
           :loading="busy === s.id"
           :aria-label="`Déconnecter ${describeDevice(s.userAgent).label}`"
           @click="revoke(s)"

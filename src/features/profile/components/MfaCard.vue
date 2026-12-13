@@ -160,7 +160,7 @@ const groupedSecret = computed(() => setup.value?.secret.match(/.{1,4}/g)?.join(
 
       <div v-if="!setup && mfa.platform.methods.AUTHENTICATOR && mfa.authenticator.configured" class="flex flex-wrap gap-2">
         <AppButton variant="outline" class="!h-9 !px-3 text-sm" icon="bx-refresh" :disabled="busy" @click="startSetup">Changer de téléphone</AppButton>
-        <AppButton variant="ghost" class="!h-9 !px-3 text-sm text-danger-700" :disabled="busy" @click="confirmRemove = true">Retirer l’application</AppButton>
+        <AppButton variant="ghost" class="!h-9 !px-3 text-sm !text-danger-700" :disabled="busy" @click="confirmRemove = true">Retirer l’application</AppButton>
       </div>
 
       <!-- Configuration de l'application -->

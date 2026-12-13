@@ -13,7 +13,13 @@ export interface OrganizationInfoInput {
 export const organizationApi = {
   // Réservé au propriétaire (OWNER) de l'organisation
   updateInfo: (id: string, input: OrganizationInfoInput) => api.patch<Organization>(`/organizations/${id}/info`, input),
-  updateLogo: (id: string, logoUrl: string) => api.patch<Organization>(`/organizations/${id}/logo`, { logoUrl }),
+  /** Envoi du fichier : l'API vérifie le format (PNG, JPG, WebP) et la taille (1 Mo) puis le stocke dans R2 */
+  uploadLogo(id: string, file: File) {
+    const form = new FormData()
+    form.append('file', file)
+    return api.post<Organization>(`/organizations/${id}/logo`, form, { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 60_000 })
+  },
+  removeLogo: (id: string) => api.delete<Organization>(`/organizations/${id}/logo`),
 
   /** Abonnement en cours, ou null s'il n'y en a pas */
   async activeSubscription(id: string): Promise<Subscription | null> {
