@@ -4,6 +4,7 @@ import { useAuthStore } from '@/core/stores/auth'
 import { toApiError } from '@/core/http/errors'
 import AppAlert from '@/shared/components/AppAlert.vue'
 import AppButton from '@/shared/components/AppButton.vue'
+import AppInput from '@/shared/components/AppInput.vue'
 import CodeInput from '@/shared/components/CodeInput.vue'
 import ConfirmDialog from '@/shared/components/ConfirmDialog.vue'
 import SectionCard from '@/shared/components/SectionCard.vue'
@@ -57,15 +58,19 @@ const code = ref('')
 const codeError = ref<string | null>(null)
 const copied = ref(false)
 
-async function startSetup() {
+async function startSetup(currentPassword?: string): Promise<boolean> {
   busy.value = true
   error.value = success.value = null
   try {
-    setup.value = await profileApi.startAuthenticator()
+    setup.value = await profileApi.startAuthenticator(currentPassword)
     code.value = ''
     codeError.value = null
+    return true
   } catch (e) {
-    error.value = toApiError(e).message
+    const message = toApiError(e).message
+    if (passwordAction.value) passwordError.value = message
+    else error.value = message
+    return false
   } finally {
     busy.value = false
   }
@@ -94,16 +99,35 @@ async function copySecret() {
   setTimeout(() => (copied.value = false), 2000)
 }
 
-const confirmRemove = ref(false)
-async function remove() {
+// Retirer ou remplacer l'application : le mot de passe est demandé (une session ouverte ne suffit pas)
+const passwordAction = ref<'remove' | 'replace' | null>(null)
+const password = ref('')
+const passwordError = ref<string | null>(null)
+
+function askPassword(action: 'remove' | 'replace') {
+  password.value = ''
+  passwordError.value = null
+  passwordAction.value = action
+}
+
+async function confirmWithPassword() {
+  if (!password.value) {
+    passwordError.value = 'Saisissez votre mot de passe'
+    return
+  }
+  if (passwordAction.value === 'replace') {
+    if (await startSetup(password.value)) passwordAction.value = null
+    return
+  }
   busy.value = true
   error.value = success.value = null
+  passwordError.value = null
   try {
-    mfa.value = await profileApi.removeAuthenticator()
-    confirmRemove.value = false
+    mfa.value = await profileApi.removeAuthenticator(password.value)
+    passwordAction.value = null
     success.value = 'Application retirée.'
   } catch (e) {
-    error.value = toApiError(e).message
+    passwordError.value = toApiError(e).message
   } finally {
     busy.value = false
   }
@@ -159,8 +183,8 @@ const groupedSecret = computed(() => setup.value?.secret.match(/.{1,4}/g)?.join(
       </fieldset>
 
       <div v-if="!setup && mfa.platform.methods.AUTHENTICATOR && mfa.authenticator.configured" class="flex flex-wrap gap-2">
-        <AppButton variant="outline" class="!h-9 !px-3 text-sm" icon="bx-refresh" :disabled="busy" @click="startSetup">Changer de téléphone</AppButton>
-        <AppButton variant="ghost" class="!h-9 !px-3 text-sm !text-danger-700" :disabled="busy" @click="confirmRemove = true">Retirer l’application</AppButton>
+        <AppButton variant="outline" class="!h-9 !px-3 text-sm" icon="bx-refresh" :disabled="busy" @click="askPassword('replace')">Changer de téléphone</AppButton>
+        <AppButton variant="ghost" class="!h-9 !px-3 text-sm !text-danger-700" :disabled="busy" @click="askPassword('remove')">Retirer l’application</AppButton>
       </div>
 
       <!-- Configuration de l'application -->
@@ -195,16 +219,22 @@ const groupedSecret = computed(() => setup.value?.secret.match(/.{1,4}/g)?.join(
     </div>
 
     <ConfirmDialog
-      v-if="confirmRemove"
-      title="Retirer l’application ?"
-      confirm-label="Retirer"
-      tone="danger"
+      v-if="passwordAction"
+      :title="passwordAction === 'remove' ? 'Retirer l’application ?' : 'Changer de téléphone ?'"
+      :confirm-label="passwordAction === 'remove' ? 'Retirer' : 'Continuer'"
+      :tone="passwordAction === 'remove' ? 'danger' : 'primary'"
       icon="bx-mobile-alt"
       :loading="busy"
-      @confirm="remove"
-      @cancel="confirmRemove = false"
+      @confirm="confirmWithPassword"
+      @cancel="passwordAction = null"
     >
-      Vos codes seront de nouveau envoyés par e-mail.
+      <p>
+        {{ passwordAction === 'remove' ? 'Vos codes seront de nouveau envoyés par e-mail.' : 'L’application actuelle ne fonctionnera plus une fois la nouvelle configurée.' }}
+        Confirmez avec votre mot de passe.
+      </p>
+      <form class="mt-4 text-left" @submit.prevent="confirmWithPassword">
+        <AppInput v-model="password" label="Mot de passe" type="password" autocomplete="current-password" :error="passwordError" />
+      </form>
     </ConfirmDialog>
   </SectionCard>
 </template>
