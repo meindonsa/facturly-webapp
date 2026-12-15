@@ -14,9 +14,10 @@ export const profileApi = {
 
   mfa: () => api.get<MfaSettings>('/me/mfa'),
   setMfaMethod: (method: MfaMethod | null) => api.patch<MfaSettings>('/me/mfa', { method }),
-  startAuthenticator: () => api.post<AuthenticatorSetup>('/me/mfa/totp/setup'),
+  // Le mot de passe est exigé pour remplacer une application déjà configurée (changer de téléphone)
+  startAuthenticator: (password?: string) => api.post<AuthenticatorSetup>('/me/mfa/totp/setup', password ? { password } : {}),
   confirmAuthenticator: (code: string) => api.post<MfaSettings>('/me/mfa/totp/confirm', { code }),
-  removeAuthenticator: () => api.delete<MfaSettings>('/me/mfa/totp'),
+  removeAuthenticator: (password: string) => api.post<MfaSettings>('/me/mfa/totp/remove', { password }),
 }
 
 /** « Chrome sur Windows » à partir du user-agent enregistré à la connexion */
