@@ -4,9 +4,8 @@ import { useRouter } from 'vue-router'
 import InvoiceStatusBadge from '@/features/invoices/components/InvoiceStatusBadge.vue'
 import { formatFCFA } from '@/shared/utils/format'
 import { HERO, PREVIEW_INVOICES, PREVIEW_KPIS } from '../content'
-import LandingHeader from './LandingHeader.vue'
 
-// Bannière : accroche + e-mail d'inscription, ordinateur et téléphone d'illustration (données d'exemple)
+// Bannière (1er bloc du <main>) : accroche + e-mail d'inscription, ordinateur et téléphone d'illustration (données d'exemple)
 const router = useRouter()
 const email = ref('')
 const start = () => {
@@ -17,11 +16,10 @@ const NAV = ['bx-home-alt', 'bx-receipt', 'bx-buildings', 'bx-group', 'bx-user']
 </script>
 
 <template>
-  <div class="overflow-hidden bg-gradient-to-b from-primary-50 to-white">
-    <LandingHeader />
-    <header class="mx-auto grid max-w-6xl items-center gap-10 px-5 pt-8 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:pt-14">
+  <section aria-labelledby="hero-title" class="overflow-hidden bg-gradient-to-b from-primary-50 to-white">
+    <div class="mx-auto grid max-w-6xl items-center gap-10 px-5 pt-8 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:pt-14">
       <div class="lg:pb-16">
-        <h1 class="text-[2.15rem] leading-[1.1] font-bold tracking-tight text-navy-900 sm:text-5xl">
+        <h1 id="hero-title" class="text-[2.15rem] leading-[1.1] font-bold tracking-tight text-navy-900 sm:text-5xl">
           {{ HERO.titleStart }}
           <span class="bg-[linear-gradient(transparent_62%,rgba(252,111,88,0.35)_62%)]">{{ HERO.titleAccent }}</span>{{ HERO.titleEnd }}
         </h1>
@@ -80,10 +78,10 @@ const NAV = ['bx-home-alt', 'bx-receipt', 'bx-buildings', 'bx-group', 'bx-user']
                 <div class="mt-1 flex items-center justify-between text-neutral-500">{{ inv.date }}<InvoiceStatusBadge :status="inv.status" class="!px-2 !text-[0.65rem]" /></div>
               </div>
             </div>
-            <div class="mt-3 rounded-lg bg-coral-500 py-2 text-center font-semibold text-white">+ Nouvelle facture</div>
+            <div class="mt-3 flex items-center justify-center gap-1 rounded-lg bg-coral-500 py-2 font-semibold text-white"><i class="bx bx-plus text-sm" />Nouvelle facture</div>
           </div>
         </div>
       </div>
-    </header>
-  </div>
+    </div>
+  </section>
 </template>

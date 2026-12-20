@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import { onBeforeUnmount } from 'vue'
 import { RouterLink } from 'vue-router'
+import { addJsonLd } from '@/core/seo'
 import LandingFooter from '../components/LandingFooter.vue'
+import LandingHeader from '../components/LandingHeader.vue'
 import LandingHero from '../components/LandingHero.vue'
 import { FAQ, PLANS, TESTIMONIALS } from '../content'
 
@@ -15,23 +18,33 @@ const initials = (name: string) =>
     .split(' ')
     .map((w) => w[0])
     .join('')
+
+// FAQ en données structurées (schema.org FAQPage) pour les moteurs de recherche
+const removeFaqLd = addJsonLd('ld-faq', {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQ.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })),
+})
+onBeforeUnmount(removeFaqLd)
 </script>
 
 <template>
   <div class="min-h-dvh bg-white text-neutral-900">
-    <!-- En-tête et bannière -->
-    <LandingHero />
+    <header class="bg-primary-50"><LandingHeader /></header>
 
     <main>
+      <!-- Bannière -->
+      <LandingHero />
+
       <!-- Fonctionnalités -->
-      <section id="fonctionnalites" class="scroll-mt-4 px-5 pt-20 pb-20 sm:px-8 sm:pt-24">
+      <section id="fonctionnalites" aria-labelledby="features-title" class="scroll-mt-4 px-5 pt-20 pb-20 sm:px-8 sm:pt-24">
         <div class="mx-auto max-w-6xl">
           <div class="text-center">
-            <h2 class="text-3xl font-bold tracking-tight">Pensé pour votre quotidien</h2>
+            <h2 id="features-title" class="text-3xl font-bold tracking-tight">Pensé pour votre quotidien</h2>
             <p class="mt-3 text-lg text-neutral-500">Moins de temps sur la paperasse, plus de temps pour vos clients.</p>
           </div>
           <div class="mt-12 grid auto-rows-[minmax(190px,auto)] gap-4 md:grid-cols-3 md:gap-5">
-            <div class="relative overflow-hidden rounded-2xl bg-neutral-50 p-7 md:col-span-2">
+            <article class="relative overflow-hidden rounded-2xl bg-neutral-50 p-7 md:col-span-2">
               <i aria-hidden="true" class="bx bx-receipt mb-3.5 block text-[1.6rem] text-primary-600" />
               <h3 class="text-lg font-semibold">Factures en une minute</h3>
               <p class="mt-2 max-w-sm text-neutral-500">Ajoutez vos articles et les frais de livraison : Facturly calcule le total en FCFA et numérote vos factures.</p>
@@ -45,8 +58,8 @@ const initials = (name: string) =>
                 </div>
                 <div class="mt-3 flex justify-between rounded-lg bg-primary-50 px-3 py-2 font-semibold text-navy-800"><span>Total</span><span>105 000 FCFA</span></div>
               </div>
-            </div>
-            <div class="rounded-2xl bg-navy-800 p-7 text-white">
+            </article>
+            <article class="rounded-2xl bg-navy-800 p-7 text-white">
               <i aria-hidden="true" class="bx bx-check-circle mb-3.5 block text-[1.6rem] text-coral-500" />
               <h3 class="text-lg font-semibold">Suivi des paiements</h3>
               <p class="mt-2 text-primary-100">Chaque facture a son statut, vous savez qui doit encore payer.</p>
@@ -55,33 +68,33 @@ const initials = (name: string) =>
                 <span class="rounded-full bg-success-50 px-2.5 py-0.5 text-success-700">Payée</span>
                 <span class="rounded-full bg-danger-50 px-2.5 py-0.5 text-danger-700">Annulée</span>
               </div>
-            </div>
-            <div class="rounded-2xl bg-coral-50 p-7">
+            </article>
+            <article class="rounded-2xl bg-coral-50 p-7">
               <i aria-hidden="true" class="bx bx-group mb-3.5 block text-[1.6rem] text-coral-500" />
               <h3 class="text-lg font-semibold">Votre équipe</h3>
               <p class="mt-2 text-neutral-500">Invitez vos vendeurs par e-mail.</p>
               <div class="mt-5 flex" aria-hidden="true">
                 <span v-for="(t, i) in TEAM" :key="t.initials" class="grid size-10 place-items-center rounded-full border-2 border-coral-50 text-xs font-semibold text-white" :class="[t.bg, i > 0 && '-ml-2']">{{ t.initials }}</span>
               </div>
-            </div>
-            <div class="rounded-2xl bg-neutral-50 p-7">
+            </article>
+            <article class="rounded-2xl bg-neutral-50 p-7">
               <i aria-hidden="true" class="bx bx-line-chart mb-3.5 block text-[1.6rem] text-primary-600" />
               <h3 class="text-lg font-semibold">Chiffre d’affaires</h3>
               <p class="mt-2 text-neutral-500">Vos ventes mois par mois, et les factures qui restent à régler.</p>
-            </div>
-            <div class="rounded-2xl bg-neutral-50 p-7">
+            </article>
+            <article class="rounded-2xl bg-neutral-50 p-7">
               <i aria-hidden="true" class="bx bx-shield-quarter mb-3.5 block text-[1.6rem] text-primary-600" />
               <h3 class="text-lg font-semibold">Compte protégé</h3>
               <p class="mt-2 text-neutral-500">Double authentification par e-mail ou application.</p>
-            </div>
+            </article>
           </div>
         </div>
       </section>
 
       <!-- Avis -->
-      <section class="px-5 pb-20 sm:px-8">
+      <section aria-labelledby="reviews-title" class="px-5 pb-20 sm:px-8">
         <div class="mx-auto max-w-6xl">
-          <h2 class="text-center text-3xl font-bold tracking-tight">Ils facturent avec Facturly</h2>
+          <h2 id="reviews-title" class="text-center text-3xl font-bold tracking-tight">Ils facturent avec Facturly</h2>
           <div class="mt-11 grid gap-5 md:grid-cols-3">
             <figure v-for="t in TESTIMONIALS" :key="t.name" class="rounded-2xl border border-neutral-200 p-6">
               <div class="mb-2.5 text-coral-500" :aria-label="`${t.stars} sur 5`">
@@ -98,11 +111,11 @@ const initials = (name: string) =>
       </section>
 
       <!-- Tarifs -->
-      <section id="tarifs" class="scroll-mt-4 bg-neutral-50 px-5 py-20 sm:px-8">
+      <section id="tarifs" aria-labelledby="pricing-title" class="scroll-mt-4 bg-neutral-50 px-5 py-20 sm:px-8">
         <div class="mx-auto max-w-6xl">
           <div class="text-center">
             <span class="inline-flex items-center gap-2 rounded-full bg-primary-50 px-3 py-1 text-[13px] font-medium text-primary-600"><i aria-hidden="true" class="bx bx-purchase-tag" />Tarifs</span>
-            <h2 class="mt-3.5 text-3xl font-bold tracking-tight">Un prix simple, en FCFA</h2>
+            <h2 id="pricing-title" class="mt-3.5 text-3xl font-bold tracking-tight">Un prix simple, en FCFA</h2>
             <p class="mt-3 text-lg text-neutral-500">Commencez gratuitement, passez à l’offre supérieure quand votre activité grandit.</p>
           </div>
           <div class="mt-12 grid gap-5 md:grid-cols-3">
@@ -137,9 +150,9 @@ const initials = (name: string) =>
       </section>
 
       <!-- FAQ -->
-      <section id="faq" class="scroll-mt-4 px-5 py-20 sm:px-8">
+      <section id="faq" aria-labelledby="faq-title" class="scroll-mt-4 px-5 py-20 sm:px-8">
         <div class="mx-auto max-w-3xl">
-          <h2 class="text-center text-3xl font-bold tracking-tight">Questions fréquentes</h2>
+          <h2 id="faq-title" class="text-center text-3xl font-bold tracking-tight">Questions fréquentes</h2>
           <div class="mt-10">
             <details v-for="(item, i) in FAQ" :key="item.q" class="group border-b border-neutral-200 py-5" :open="i === 0">
               <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-[17px] font-medium [&::-webkit-details-marker]:hidden">
@@ -153,8 +166,8 @@ const initials = (name: string) =>
       </section>
 
       <!-- Appel final -->
-      <section class="bg-navy-900 px-5 py-20 text-center text-white sm:px-8">
-        <h2 class="text-2xl font-bold tracking-tight sm:text-4xl">Votre première facture vous attend</h2>
+      <section aria-labelledby="cta-title" class="bg-navy-900 px-5 py-20 text-center text-white sm:px-8">
+        <h2 id="cta-title" class="text-2xl font-bold tracking-tight sm:text-4xl">Votre première facture vous attend</h2>
         <p class="mt-2.5 mb-7 text-primary-100">Gratuit pour commencer, sans installation.</p>
         <RouterLink :to="{ name: 'register' }" class="inline-flex h-12 items-center rounded-lg bg-coral-500 px-6 font-medium text-white hover:brightness-95">Créer mon compte</RouterLink>
       </section>
