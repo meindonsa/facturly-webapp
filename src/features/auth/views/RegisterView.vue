@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref, toRef } from 'vue'
+import { useRoute } from 'vue-router'
 import { useAuthStore } from '@/core/stores/auth'
 import { toApiError } from '@/core/http/errors'
 import AppInput from '@/shared/components/AppInput.vue'
@@ -8,11 +9,13 @@ import AppAlert from '@/shared/components/AppAlert.vue'
 import { PASSWORD_MIN, usePasswordRules } from '../composables/usePasswordRules'
 
 const auth = useAuthStore()
+const route = useRoute()
 
 const form = reactive({
   firstName: '',
   lastName: '',
-  email: '',
+  // Adresse saisie dans la bannière de la landing
+  email: typeof route.query.email === 'string' ? route.query.email.trim() : '',
   password: '',
   confirm: '',
   orgName: '',

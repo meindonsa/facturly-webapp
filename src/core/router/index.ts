@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/core/stores/auth'
 import { usePlatformStore } from '@/core/stores/platform'
+import { applySeo } from '@/core/seo'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -10,6 +11,8 @@ declare module 'vue-router' {
     guest?: boolean
     ownerOnly?: boolean
     title?: string
+    /** Description pour les moteurs de recherche (pages publiques) */
+    description?: string
     /** Écran plein sur mobile (sans barre du haut ni navigation du bas) */
     mobileFullscreen?: boolean
   }
@@ -20,8 +23,8 @@ const router = createRouter({
   routes: [
     // Landing page : reste accessible pendant une maintenance
     { path: '/', name: 'landing', component: () => import('@/features/landing/views/LandingView.vue') },
-    { path: '/conditions', name: 'terms', component: () => import('@/features/landing/views/TermsView.vue'), meta: { title: 'Conditions d’utilisation' } },
-    { path: '/confidentialite', name: 'privacy', component: () => import('@/features/landing/views/PrivacyView.vue'), meta: { title: 'Confidentialité' } },
+    { path: '/conditions', name: 'terms', component: () => import('@/features/landing/views/TermsView.vue'), meta: { title: 'Conditions d’utilisation', description: 'Conditions d’utilisation de Facturly, le logiciel de facturation en ligne en FCFA.' } },
+    { path: '/confidentialite', name: 'privacy', component: () => import('@/features/landing/views/PrivacyView.vue'), meta: { title: 'Confidentialité', description: 'Comment Facturly collecte, utilise et protège vos données personnelles.' } },
 
     // Écrans publics de l'app
     {
@@ -86,7 +89,8 @@ router.beforeEach(async (to) => {
 })
 
 router.afterEach((to) => {
-  document.title = to.meta.title ? `${to.meta.title} · Facturly` : 'Facturly · La facturation simple en FCFA'
+  // Seules les pages publiques (landing, pages légales) sont référencées ; l'app est en noindex
+  applySeo({ title: to.meta.title, description: to.meta.description, path: to.path, indexable: !to.meta.app })
 })
 
 export default router

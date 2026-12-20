@@ -78,7 +78,7 @@ const hovered = ref<number | null>(null)
     <!-- Vue tableau pour les lecteurs d'écran -->
     <table class="sr-only">
       <caption>Chiffre d’affaires mensuel {{ year }}</caption>
-      <thead><tr><th scope="col">Mois</th><th scope="col">Montant encaissé</th></tr></thead>
+      <thead><tr><th scope="col">Mois</th><th scope="col">Montant payé</th></tr></thead>
       <tbody>
         <tr v-for="(v, i) in months" :key="i"><th scope="row">{{ FULL[i] }}</th><td>{{ isFuture(i) ? '—' : formatFCFA(v) }}</td></tr>
       </tbody>

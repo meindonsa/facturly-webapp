@@ -26,7 +26,7 @@ const FILTERS: Array<{ label: string; value: InvoiceStatus | null }> = [
 ]
 
 onMounted(() => {
-  // Lien depuis l'accueil (ex. « À encaisser » → ?status=DRAFT) : le changement de filtre relance la liste
+  // Lien depuis l'accueil (ex. « Reste à payer » → ?status=DRAFT) : le changement de filtre relance la liste
   const wanted = FILTERS.find((f) => f.value && f.value === route.query.status)?.value
   if (wanted && wanted !== store.status) store.status = wanted
   else if (!store.loaded) void store.fetch()

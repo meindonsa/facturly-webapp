@@ -7,7 +7,7 @@ defineProps<{ title: string; updatedAt: string }>()
 
 <template>
   <div class="min-h-dvh bg-white text-neutral-900">
-    <div class="border-b border-neutral-200"><LandingHeader /></div>
+    <header class="border-b border-neutral-200"><LandingHeader /></header>
     <main class="mx-auto max-w-3xl px-5 py-12 sm:px-8 sm:py-16">
       <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">{{ title }}</h1>
       <p class="mt-2 text-sm text-neutral-500">Dernière mise à jour : {{ updatedAt }}</p>

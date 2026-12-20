@@ -4,25 +4,23 @@
 export const CONTACT = { email: 'contact@exemple.com', phone: '+241 00 00 00 00', city: 'Libreville, Gabon' }
 
 export const HERO = {
-  badge: 'Nouveau : tableau de bord du chiffre d’affaires',
-  titleStart: 'La facturation qui suit',
-  titleAccent: 'le rythme',
-  titleEnd: 'de votre commerce',
-  text: 'Créez vos factures en FCFA, suivez qui a payé et pilotez votre activité. Sur ordinateur comme sur téléphone.',
+  titleStart: 'Facturez',
+  titleAccent: 'proprement',
+  titleEnd: ', suivez chaque facture sans effort.',
+  text: 'De la boutique de quartier à la PME : créez vos factures en FCFA, exportez-les en PDF et voyez d’un coup d’œil celles qui restent à régler.',
 }
 
-/** Factures affichées dans l'aperçu de l'application */
+/** Données d'exemple affichées sur l'ordinateur et le téléphone de la bannière */
 export const PREVIEW_INVOICES = [
-  { number: 'FAC-2026-0142', client: 'Nadège Obiang', date: '12/12/2026', amount: 105000, status: 'PAID' },
-  { number: 'FAC-2026-0141', client: 'Hôtel du Lac', date: '11/12/2026', amount: 480000, status: 'DRAFT' },
-  { number: 'FAC-2026-0140', client: 'Jean-Marc Ndong', date: '10/12/2026', amount: 32500, status: 'PAID' },
-  { number: 'FAC-2026-0139', client: 'Pharmacie Centrale', date: '09/12/2026', amount: 214000, status: 'CANCELLED' },
-  { number: 'FAC-2026-0138', client: 'Clarisse Mba', date: '08/12/2026', amount: 67000, status: 'PAID' },
+  { client: 'Nadège Obiang', date: '12/12/2026', status: 'PAID' },
+  { client: 'Hôtel du Lac', date: '11/12/2026', status: 'DRAFT' },
+  { client: 'Jean-Marc Ndong', date: '10/12/2026', status: 'PAID' },
+  { client: 'Pharmacie Centrale', date: '09/12/2026', status: 'CANCELLED' },
 ] as const
-export const PREVIEW_KPIS = { paidThisMonth: 1284500, drafts: 7, invoicesThisMonth: 48, revenue: [42, 55, 48, 62, 58, 70, 66, 78, 74, 88, 82, 96] }
+export const PREVIEW_KPIS = { firstName: 'Aïcha', paidThisMonth: 1284500, drafts: 7, invoices: 48, revenue: [35, 48, 40, 55, 52, 63, 58, 70, 66, 80, 74, 95] }
 
 export const TESTIMONIALS = [
-  { quote: 'Je faisais mes factures sur un cahier. Maintenant tout est propre et mes clients paient plus vite.', name: 'Aïcha Essono', role: 'Boutique de mode, Libreville', stars: 5 },
+  { quote: 'Je faisais mes factures sur un cahier. Maintenant tout est propre et je retrouve chaque facture en un instant.', name: 'Aïcha Essono', role: 'Boutique de mode, Libreville', stars: 5 },
   { quote: 'Mes deux vendeurs facturent depuis leur téléphone, je vois tout depuis mon ordinateur.', name: 'Paul Moussavou', role: 'Quincaillerie, Port-Gentil', stars: 5 },
   { quote: 'Simple et en FCFA, exactement ce qu’il nous fallait.', name: 'Ruth Nzé', role: 'Traiteur, Franceville', stars: 4 },
 ]
