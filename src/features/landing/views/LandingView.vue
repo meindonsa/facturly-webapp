@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
-import AppPreview from '../components/AppPreview.vue'
 import LandingFooter from '../components/LandingFooter.vue'
-import LandingHeader from '../components/LandingHeader.vue'
-import { FAQ, HERO, PLANS, TESTIMONIALS } from '../content'
+import LandingHero from '../components/LandingHero.vue'
+import { FAQ, PLANS, TESTIMONIALS } from '../content'
 
 const TEAM = [
   { initials: 'NO', bg: 'bg-primary-600' },
@@ -20,32 +19,12 @@ const initials = (name: string) =>
 
 <template>
   <div class="min-h-dvh bg-white text-neutral-900">
-    <!-- En-tête et accroche -->
-    <div class="bg-gradient-to-b from-navy-900 to-navy-800 text-white">
-      <LandingHeader dark />
-      <header class="mx-auto max-w-6xl px-5 pt-10 pb-12 text-center sm:px-8 sm:pt-16 sm:pb-14">
-        <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[13px] font-medium">
-          <i aria-hidden="true" class="bx bxs-star text-coral-500" />{{ HERO.badge }}
-        </span>
-        <h1 class="mx-auto mt-5 max-w-3xl text-4xl leading-[1.08] font-bold tracking-tight sm:text-[3.4rem]">
-          {{ HERO.titleStart }} <span class="whitespace-nowrap text-coral-500">{{ HERO.titleAccent }}</span> {{ HERO.titleEnd }}
-        </h1>
-        <p class="mx-auto mt-5 max-w-xl text-lg text-primary-100">{{ HERO.text }}</p>
-        <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-          <RouterLink :to="{ name: 'register' }" class="inline-flex h-12 items-center justify-center rounded-lg bg-coral-500 px-6 font-medium text-white hover:brightness-95">
-            Essayer gratuitement
-          </RouterLink>
-          <RouterLink :to="{ name: 'login' }" class="inline-flex h-12 items-center justify-center rounded-lg border border-white/30 px-6 font-medium text-white hover:bg-white/10">
-            Se connecter
-          </RouterLink>
-        </div>
-      </header>
-      <div class="relative mx-auto -mb-24 max-w-6xl px-5 sm:-mb-36 sm:px-8"><AppPreview /></div>
-    </div>
+    <!-- En-tête et bannière -->
+    <LandingHero />
 
     <main>
       <!-- Fonctionnalités -->
-      <section id="fonctionnalites" class="scroll-mt-4 px-5 pt-36 pb-20 sm:px-8 sm:pt-52">
+      <section id="fonctionnalites" class="scroll-mt-4 px-5 pt-20 pb-20 sm:px-8 sm:pt-24">
         <div class="mx-auto max-w-6xl">
           <div class="text-center">
             <h2 class="text-3xl font-bold tracking-tight">Pensé pour votre quotidien</h2>
@@ -88,7 +67,7 @@ const initials = (name: string) =>
             <div class="rounded-2xl bg-neutral-50 p-7">
               <i aria-hidden="true" class="bx bx-line-chart mb-3.5 block text-[1.6rem] text-primary-600" />
               <h3 class="text-lg font-semibold">Chiffre d’affaires</h3>
-              <p class="mt-2 text-neutral-500">Vos ventes mois par mois, et ce qu’il reste à encaisser.</p>
+              <p class="mt-2 text-neutral-500">Vos ventes mois par mois, et les factures qui restent à régler.</p>
             </div>
             <div class="rounded-2xl bg-neutral-50 p-7">
               <i aria-hidden="true" class="bx bx-shield-quarter mb-3.5 block text-[1.6rem] text-primary-600" />

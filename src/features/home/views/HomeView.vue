@@ -73,7 +73,7 @@ const yearDelta = computed(() => (stats.value ? delta(stats.value.total, stats.v
       </template>
       <template v-else-if="stats">
         <div class="col-span-2 rounded-2xl bg-navy-900 p-4 text-white sm:p-5 lg:col-span-1">
-          <div class="text-sm text-primary-100">Encaissé ce mois</div>
+          <div class="text-sm text-primary-100">Payé ce mois</div>
           <div class="mt-2 text-2xl font-semibold tracking-tight">{{ formatFCFA(stats.month.paidTotal) }}</div>
           <div class="mt-1 text-sm text-primary-100">
             <template v-if="monthDelta !== null">
@@ -83,7 +83,7 @@ const yearDelta = computed(() => (stats.value ? delta(stats.value.total, stats.v
           </div>
         </div>
         <RouterLink :to="{ name: 'invoices', query: { status: 'DRAFT' } }" class="rounded-2xl border border-neutral-200 bg-white p-4 transition hover:border-primary-200 sm:p-5">
-          <div class="text-sm text-neutral-500">À encaisser</div>
+          <div class="text-sm text-neutral-500">Reste à payer</div>
           <div class="mt-2 text-xl font-semibold tracking-tight sm:text-2xl">{{ formatFCFA(stats.invoices.draft.total) }}</div>
           <div class="mt-1 text-sm text-neutral-500">{{ stats.invoices.draft.count }} brouillon{{ stats.invoices.draft.count > 1 ? 's' : '' }}</div>
         </RouterLink>
@@ -109,7 +109,7 @@ const yearDelta = computed(() => (stats.value ? delta(stats.value.total, stats.v
             <template v-if="stats">
               <div class="mt-2 text-2xl font-semibold tracking-tight">{{ formatFCFA(stats.total) }}</div>
               <div class="text-sm text-neutral-500">
-                encaissés en {{ stats.year }}
+                payés en {{ stats.year }}
                 <template v-if="yearDelta !== null"> · {{ yearDelta >= 0 ? '+' : '' }}{{ yearDelta }} % vs {{ stats.year - 1 }}</template>
               </div>
             </template>
