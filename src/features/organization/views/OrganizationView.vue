@@ -91,7 +91,7 @@ async function saveInfo() {
 
 // Logo : fichier envoyé à l'API, qui le stocke (Cloudflare R2) et renvoie l'organisation à jour
 const LOGO_TYPES = ['image/png', 'image/jpeg', 'image/webp']
-const LOGO_MAX = 1024 * 1024
+const LOGO_MAX = 2 * 1024 * 1024
 const fileInput = ref<HTMLInputElement | null>(null)
 const logoBusy = ref<'upload' | 'remove' | null>(null)
 const logoError = ref<string | null>(null)
@@ -107,7 +107,7 @@ async function onLogoPicked(e: Event) {
   logoError.value = !LOGO_TYPES.includes(file.type)
     ? 'Format non accepté : utilisez une image PNG, JPG ou WebP.'
     : file.size > LOGO_MAX
-      ? 'Le logo ne doit pas dépasser 1 Mo.'
+      ? 'Le logo ne doit pas dépasser 2 Mo.'
       : null
   if (logoError.value) return
   logoBusy.value = 'upload'
@@ -245,7 +245,7 @@ onMounted(() => {
             <div class="grid gap-4">
               <div class="flex items-center gap-4">
                 <OrgAvatar :name="org.name" :logo-url="org.logoUrl" :size="64" />
-                <p class="text-sm text-neutral-500">PNG, JPG ou WebP, 1 Mo maximum. Un logo carré rend mieux.</p>
+                <p class="text-sm text-neutral-500">PNG, JPG ou WebP, 2 Mo maximum. Un logo carré rend mieux.</p>
               </div>
               <AppAlert v-if="logoError">{{ logoError }}</AppAlert>
               <AppAlert v-else-if="logoSaved" type="success">{{ logoSaved }}</AppAlert>

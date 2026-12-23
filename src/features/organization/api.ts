@@ -13,7 +13,7 @@ export interface OrganizationInfoInput {
 export const organizationApi = {
   // Réservé au propriétaire (OWNER) de l'organisation
   updateInfo: (id: string, input: OrganizationInfoInput) => api.patch<Organization>(`/organizations/${id}/info`, input),
-  /** Envoi du fichier : l'API vérifie le format (PNG, JPG, WebP) et la taille (1 Mo) puis le stocke dans R2 */
+  /** Envoi du fichier : l'API vérifie le format (PNG, JPG, WebP) et la taille (2 Mo) puis le stocke dans R2 */
   uploadLogo(id: string, file: File) {
     const form = new FormData()
     form.append('file', file)
