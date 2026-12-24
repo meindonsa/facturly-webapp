@@ -58,6 +58,10 @@ export const useAuthStore = defineStore('auth', () => {
     await api.post('/auth/register', payload)
   }
 
+  async function confirmEmail(token: string): Promise<void> {
+    await api.post('/auth/confirm-email', { token })
+  }
+
   async function forgotPassword(email: string): Promise<void> {
     await api.post('/auth/forgot-password', { email })
   }
@@ -102,6 +106,7 @@ export const useAuthStore = defineStore('auth', () => {
     verifyMfa,
     resendMfa,
     register,
+    confirmEmail,
     forgotPassword,
     resetPassword,
     logout,

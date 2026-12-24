@@ -46,6 +46,14 @@ const router = createRouter({
       children: [{ path: '', name: 'reset-password', component: () => import('@/features/auth/views/ResetPasswordView.vue'), meta: { title: 'Nouveau mot de passe' } }],
     },
 
+    // Lien envoyé par l'API après une inscription : <FRONTEND_URL>/confirm-email?token=…
+    {
+      path: '/confirm-email',
+      component: () => import('@/layouts/AuthLayout.vue'),
+      meta: { app: true },
+      children: [{ path: '', name: 'confirm-email', component: () => import('@/features/auth/views/ConfirmEmailView.vue'), meta: { title: 'Confirmer mon adresse' } }],
+    },
+
     // Partie connectée
     {
       path: '/app',
