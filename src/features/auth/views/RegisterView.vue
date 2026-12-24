@@ -62,10 +62,10 @@ async function submit() {
 
 <template>
   <div v-if="done" class="text-center">
-    <div class="mx-auto mb-5 grid size-14 place-items-center rounded-2xl bg-success-50 text-3xl text-success-700"><i aria-hidden="true" class="bx bx-check" /></div>
-    <h1 class="text-[1.7rem] font-semibold tracking-tight">Votre compte est créé</h1>
-    <p class="mt-2 text-neutral-500">Bienvenue sur Facturly, {{ form.firstName }}. Connectez-vous pour continuer.</p>
-    <AppButton :to="{ name: 'login', query: { email: form.email } }" class="mt-7" block>Se connecter</AppButton>
+    <div class="mx-auto mb-5 grid size-14 place-items-center rounded-2xl bg-success-50 text-3xl text-success-700"><i aria-hidden="true" class="bx bx-envelope" /></div>
+    <h1 class="text-[1.7rem] font-semibold tracking-tight">Vérifiez vos e-mails</h1>
+    <p class="mt-2 text-neutral-500">Ouvrez le lien envoyé à {{ form.email }} pour terminer votre inscription. Il est valable 72 heures.</p>
+    <AppButton :to="{ name: 'login', query: { email: form.email } }" class="mt-7" block>Aller à la connexion</AppButton>
   </div>
 
   <form v-else class="space-y-5" novalidate @submit.prevent="submit">

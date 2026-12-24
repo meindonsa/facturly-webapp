@@ -60,7 +60,7 @@ export function refreshSession(): Promise<string | null> {
   return refreshing
 }
 
-const PUBLIC_PATHS = ['/auth/login', '/auth/register', '/auth/mfa/', '/auth/forgot-password', '/auth/reset-password', '/settings/public']
+const PUBLIC_PATHS = ['/auth/login', '/auth/register', '/auth/confirm-email', '/auth/mfa/', '/auth/forgot-password', '/auth/reset-password', '/settings/public']
 const isPublic = (url = '') => PUBLIC_PATHS.some((p) => url.startsWith(p))
 
 http.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
